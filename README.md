@@ -1,2 +1,5 @@
-make 
-./bin/app
+# MAKE
+```
+make
+./bin/app 
+```

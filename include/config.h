@@ -1,0 +1,38 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#define MAX_TASKS 5
+#define MAX_THREAD_NAMES 5
+#define MAX_INSTRUCTION_STRING_LENGTH 32
+
+#define MAX_PROGRAMS 3
+
+
+#define PROCESS_MEMORY_CHUNK 128 
+#define STACK_MEMORY_MAX 4
+#define USABLE_MEMORY_CHUCKS 20 //4096
+
+#define MAX_COMPILED_WORD_SIZE 256
+#define MAX_SYMBOL_SIZE 16
+#define MAX_SYMBOL_TABLE_SIZE 20
+
+// DONT CHANGE FROM 3
+// bbbb bbbb oooo qqrr, rr and qq is 3 max
+#define GENERAL_REGISTERS 3
+
+// DONT CHANGE FROM 15
+// bbbb bbbb oooo aaaa, qqrr is 15 max
+#define MAX_OPERAND_COUNT 15 
+
+// Assembler Config
+
+#define LINE_BUFFER_SIZE 64
+
+#define BOLD "\033[1m"
+#define RED "\033[31m"
+#define GREEN "\033[32m"
+#define YELLOW "\033[33m"
+#define DARK_ORANGE "\033[38;2;255;118;0m"
+#define RESET "\033[0m"
+
+#endif

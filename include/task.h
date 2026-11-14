@@ -1,0 +1,50 @@
+#ifndef TASK_H
+#define TASK_H
+
+#include <stdint.h>
+#include "config.h"
+
+enum task_state {
+    READY_STATE,
+    RUNNING_STATE,
+    BLOCK_SLEEP_STATE,
+    BLOCK_THREAD_STATE,
+    BLOCK_SEM_STATE,
+    TERMINATED_STATE
+};
+
+struct registers {
+    uint16_t pc;
+    uint16_t sp;
+    uint16_t stat;
+    uint16_t base;
+    uint16_t r[GENERAL_REGISTERS];
+};
+
+struct mm_struct {
+    uint16_t start_code, end_code;
+    uint16_t start_data, end_data;
+    uint16_t thread_pid[MAX_THREAD_NAMES]; 
+};
+
+
+struct task_struct {
+    uint16_t pid;
+    uint16_t ppid;
+    
+    uint16_t exit_code;
+    enum task_state state;
+
+    struct mm_struct *mm;
+    struct registers thread_context;
+    uint16_t thread_stack_base;
+
+    // struct task_struct *prev; replace with basic_container
+    // struct task_struct *next;
+    uint16_t priority;
+};
+
+void task_create_thread(struct task_struct *task);
+struct task_struct *task_create_process(struct program_struct *program);
+
+#endif

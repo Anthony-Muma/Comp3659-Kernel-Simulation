@@ -1,0 +1,14 @@
+.code
+
+    LOCAL B #10
+    // PUSH #10
+
+    LOAD B
+    POP #2 
+
+.data
+
+    SHARED A #10
+    // DATA #10
+
+    TRAP __EXIT

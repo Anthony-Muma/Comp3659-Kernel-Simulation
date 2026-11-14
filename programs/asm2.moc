@@ -1,0 +1,37 @@
+    SHARED      X       10
+    SHARED      Y       20
+
+    LOCAL       var     20
+
+/B:
+
+    LOAD        var     R0
+    ADD         1       R0
+    SUB         10      R0
+    STORE       R0      var     
+    
+    BNE         B
+    BEQ         B
+
+    LOCAL       t_id1
+    LOCAL       t_id2
+
+    STORE       TEST    R0
+    TRAP        __THREAD_CREATE
+    STORE       R0      t_id1
+
+    STORE       TEST    R0
+    TRAP        __THREAD_CREATE
+    STORE       R0      t_id2
+
+    STORE       t_id1   R0
+    TRAP        __THREAD_WAIT
+
+    STORE       t_id2   R0
+    TRAP        __THREAD_WAIT
+
+    TRAP        __EXIT
+
+/TEST: 
+    TRAP __EXIT
+

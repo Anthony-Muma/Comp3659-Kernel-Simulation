@@ -11,6 +11,7 @@
 #include "vm_memory.h"
 #include "vm_simulator.h"
 #include "vector_table.h"
+#include "vm_monitor.h"
 
 enum ls_flag {
     LS_STORE_STACK,
@@ -105,7 +106,7 @@ static void run_instruction() {
         instruction_print(stdout, opcode, operands, (size_t) operands_count);
     }
     
-    getchar();
+    getchar(); // Halt
     
 
     if (new_pc_address < 0) {
@@ -144,14 +145,12 @@ static void run_instruction() {
     default: call_vector(VECTOR_INVALID); break;
     }
 
-    cpu_print(stdout);
-    memory_print(stdout);
+    monitor_post_run(stdout);
 
 }
 
 void hardware_simulator_loop_post() {
-    cpu_print(stdout);
-    memory_print(stdout);
+    monitor_post_run(stdout);
 
     uint32_t tick = 1;
     while (1) {

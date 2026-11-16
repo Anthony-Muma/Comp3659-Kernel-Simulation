@@ -5,6 +5,7 @@
 #include "config.h"
 #include "vector_table.h"
 #include "vm_memory.h"
+#include "vm_monitor.h"
 
 #include "debug_print.h"
 #include <stdlib.h>
@@ -377,6 +378,8 @@ static int assemble_blocks(struct program_struct *program) {
     }
     printf("\n");
 
+    // TEMP REMOVE LATER
+    monitor_set_reference_points(USABLE_MEMORY_CHUCKS, 0, code_size_total, code_size_total, code_size_total + data_size_total);
     symbol_table_clear(&symbol_table);
     return 0;
 }

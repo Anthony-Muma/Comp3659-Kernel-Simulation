@@ -11,10 +11,16 @@
 
 // singleton
 struct vm_monitor {
-    uint8_t mem_seg_count;
-    bool show_mem;
-    uint16_t stack_base;
-    uint16_t data_start;
+    bool show_cpu;
+    bool show_memory_addresses;
+    bool show_code;
+    bool show_address;
+    bool show_data;
+    bool show_stack;
+    bool show_remaining;
+    uint16_t end_program, stack_base;
+    uint16_t start_code, end_code;
+    uint16_t start_data, end_data;
 
 };
 
@@ -28,7 +34,12 @@ struct vm_monitor {
 // }
 
 // to be used by the kernel to set context
-void monitor_set_reference_point();
+void monitor_set_reference_points(
+    uint16_t stack_base,
+    uint16_t start_code,
+    uint16_t end_code,
+    uint16_t start_data,
+    uint16_t end_data);
 
 // uses CPU and memory global vars
 // uses reference point from internal struct set by the kernel
@@ -36,6 +47,6 @@ void monitor_pre_run(void);
 
 // uses CPU and memory global vars
 // uses reference point from internal struct set by the kernel
-void monitor_post_run(void);
+void monitor_post_run(FILE *out);
 
 #endif

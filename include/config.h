@@ -8,9 +8,9 @@
 #define MAX_PROGRAMS 3
 
 
-#define PROCESS_MEMORY_CHUNK 128 
+#define PROCESS_MEMORY_CHUNK //128 
 #define STACK_MEMORY_MAX 4
-#define USABLE_MEMORY_CHUCKS 20 //4096
+#define USABLE_MEMORY_CHUCKS 400 //4096
 
 #define MAX_COMPILED_WORD_SIZE 256
 #define MAX_SYMBOL_SIZE 16
@@ -28,11 +28,23 @@
 
 #define LINE_BUFFER_SIZE 64
 
+// Monitor COLORS
+
 #define BOLD "\033[1m"
 #define RED "\033[31m"
 #define GREEN "\033[32m"
 #define YELLOW "\033[33m"
 #define DARK_ORANGE "\033[38;2;255;118;0m"
 #define RESET "\033[0m"
+
+#define PC_COLOUR "\033[1;95m"   //"\033[1;92m"
+#define SP_COLOUR "\033[38;5;39m"
+#define CODE_COLOUR "\033[0;32m"
+
+#define DATA_COLOUR       "\033[0;33m"
+#define DATA_HIGHLIGHT   "\033[1;93m"  
+
+#define STACK_COLOUR      "\033[0;35m"
+#define STACK_HIGHLIGHT  "\033[1;95m" 
 
 #endif

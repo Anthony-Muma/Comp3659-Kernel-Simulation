@@ -3,8 +3,11 @@
 
 #include <stdint.h>
 #include "config.h"
+#include "isa.h"
+
 
 enum task_state {
+    NEW_STATE,
     READY_STATE,
     RUNNING_STATE,
     BLOCK_SLEEP_STATE,
@@ -46,5 +49,6 @@ struct task_struct {
 
 void task_create_thread(struct task_struct *task);
 struct task_struct *task_create_process(struct program_struct *program);
+void clear_task_struct(struct task_struct *task);
 
 #endif

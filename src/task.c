@@ -4,6 +4,7 @@
 #include "vm_memory.h"
 #include "isa.h"
 #include "basic_container.h"
+#include "config.h"
 
 static struct basic_queue active_tasks;
 
@@ -14,11 +15,12 @@ void load_program_into_memory(struct program_struct *program, struct task_struct
         return;
     }
 
-    int index;
+    uint16_t index;
 
     // find an empty memory chunk for the process
     // finds based on the first and last word of the chunk being 0 but I don't think this is a good way to do it. Update later.
-    for (int i = 0; i < USABLE_MEMORY_CHUCKS / PROCESS_MEMORY_CHUNK; i++) {
+    
+    for (uint16_t i = 0; i < USABLE_MEMORY_CHUCKS / PROCESS_MEMORY_CHUNK; i++) {
         if (memory.memory[i * PROCESS_MEMORY_CHUNK] == 0 && memory.memory[i * PROCESS_MEMORY_CHUNK + PROCESS_MEMORY_CHUNK - 1] == 0) {
             index = i;
             break;
@@ -36,7 +38,7 @@ void load_program_into_memory(struct program_struct *program, struct task_struct
 
     task->mm->end_code = PROCESS_MEMORY_CHUNK * index + program->header.code_segment_size;
 
-    task->mm->start_data = PROCESS_MEMORY_CHUNK * index + program->header.code_segment_size + 1;
+    task->mm->start_data = PROCESS_MEMORY_CHUNK * index + program->header.code_segment_size; // + 1
     
     task->mm->end_data = PROCESS_MEMORY_CHUNK * index + program->header.code_segment_size + program->header.data_segment_size;
 

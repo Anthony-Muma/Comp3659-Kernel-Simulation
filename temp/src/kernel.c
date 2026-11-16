@@ -1,6 +1,6 @@
 #include "kernel.h"
 #include "vector_table.h"
-#include "cpu.h"
+#include "vm_cpu.h"
 #include "task.h"
 
 static void vector_exit(void) {

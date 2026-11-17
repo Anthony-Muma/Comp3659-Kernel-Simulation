@@ -1,3 +1,11 @@
+/**
+ * TODO: REFACTOR
+ * Issue 1, it's too difficult to keep track of fields 
+ * 2, add error handling
+ * 3, Free memory on fail
+ */
+
+
 #include "a_assembler.h"
 #include "a_program_context.h"
 #include "a_symbol_table.h"
@@ -45,6 +53,26 @@ enum assembler_status {
 
 // TODO: Add
 static const char *error_token = NULL;
+
+static int handle_label() {
+
+    // ... CREATE NEW SHARED SYMBOL
+    struct symbol_struct *symbol = malloc_symbol_struct();
+    symbol->value = program_context.code_queue.count;
+    symbol->type = SYMBOL_LABEL;
+    symbol_push(symbol, &symbol_table);
+    
+    const char *token;
+
+    // Var name
+    if ((token = strtok(NULL, delims)) == NULL) return -1;
+    if (strlen(token) > MAX_SYMBOL_SIZE) return -1;
+
+    // Will work as symbol->symbol_name is MAX_SYMBOL_SIZE + 1
+    strcpy(symbol->name, token);
+
+    return 0;
+}
 
 static int handle_shared() {
 
@@ -233,14 +261,14 @@ static int handle_load() {
     return 0;
 }
 
-static int handle_add() {
+static int handle_immediate_to_register(enum opcode_type i_r_code) {
     const char *token;
 
     // ... CREATE CODE [OPCODE] BLOCK
     struct code_block *opcode_block = malloc_code_block();
     opcode_block->data.opcode.operand_count = 1;
     opcode_block->type = CODE_BLOCK_OPCODE;
-    opcode_block->data.opcode.type = OPCODE_ADD_I_R;
+    opcode_block->data.opcode.type = i_r_code;
     code_block_push(opcode_block, &program_context);
 
     // Init Value
@@ -296,16 +324,52 @@ static int handle_trap() {
     return 0;
 }
 
+static int handle_branch(enum opcode_type branch_code) {
+    const char *token;
+
+    // ... CREATE CODE [OPCODE] BLOCK
+    struct code_block *opcode_block = malloc_code_block();
+    opcode_block->data.opcode.operand_count = 1;
+    opcode_block->type = CODE_BLOCK_OPCODE;
+    opcode_block->data.opcode.type = branch_code;
+    code_block_push(opcode_block, &program_context);
+
+    // Init Value
+    if ((token = strtok(NULL, delims)) == NULL) return -1;
+    if (strlen(token) > MAX_SYMBOL_SIZE) return -1;
+
+    // ... CREATE CODE [OPERAND] BLOCK
+    struct code_block *operand_block = malloc_code_block();
+    operand_block->type = CODE_BLOCK_OPERAND;
+    operand_block->data.operand.type = OPERAND_LABEL;
+    
+
+    // Will work as symbol->symbol_name is MAX_SYMBOL_SIZE + 1
+    strcpy(operand_block->data.operand.label, token);
+    operand_block->data.operand.value = 62000;
+    code_block_push(operand_block, &program_context);
+
+    return 0;
+}
+
 static int load_new_block(char * line_buffer) {
     const char *token = strtok(line_buffer, delims);
     if (token == NULL) return -1;
 
     if (strcmp(token, "SHARED") == 0) return handle_shared();
+    if (strcmp(token, "//") == 0) return handle_label();
     if (strcmp(token, "LOCAL") == 0) return handle_local();
     if (strcmp(token, "STORE") == 0) return handle_store();
-    if (strcmp(token, "ADD") == 0) return handle_add();
     if (strcmp(token, "LOAD") == 0) return handle_load();
     if (strcmp(token, "TRAP") == 0) return handle_trap();
+
+    if (strcmp(token, "ADD") == 0) return handle_immediate_to_register(OPCODE_ADD_I_R);
+    if (strcmp(token, "SUB") == 0) return handle_immediate_to_register(OPCODE_SUB_I_R);
+    if (strcmp(token, "SET") == 0) return handle_immediate_to_register(OPCODE_SET_I_R);
+
+    if (strcmp(token, "BRA") == 0) return handle_branch(OPCODE_BRA);
+    if (strcmp(token, "BEQ") == 0) return handle_branch(OPCODE_BEQ);
+    if (strcmp(token, "BNE") == 0) return handle_branch(OPCODE_BEQ);
 
     return -1;
 }
@@ -346,7 +410,15 @@ static int assemble_blocks(struct program_struct *program) {
             case OPERAND_IMMEDIATE: binary = code_block->data.operand.value; break;
             case OPERAND_LOCAL: binary = code_block->data.operand.value; break;
             case OPERAND_SHARED: binary = code_block->data.operand.value + code_size_total - 1; break;
-            // case OPERAND_LABEL: binary = code_block->data.operand.value; break;
+            case OPERAND_LABEL: {
+                struct symbol_struct *symbol;
+                if ((symbol = symbol_match(code_block->data.operand.label, SYMBOL_LABEL, &symbol_table)) == NULL) {
+                    fprintf(stderr, "Pass-2 error block %d: Could not resolve label\n", (int) size);
+                    exit(EXIT_FAILURE); // Add freeing
+                }
+                binary = symbol->value; 
+                break;
+            }
             default:
                 fprintf(stderr, "Pass-2 error block %d: Could not resolve operand type\n", (int) size);
                 exit(EXIT_FAILURE); // Add freeing
@@ -420,8 +492,8 @@ int assemble_file(const char *filename, struct program_struct *program) {
     fclose(file_ptr);
 
 
-    // print_symbol_table(stdout, &symbol_table);
-    // print_program_context(stdout, &program_context);
+    print_symbol_table(stdout, &symbol_table);
+    //print_program_context(stdout, &program_context);
 
     assemble_blocks(program);
     return 0;

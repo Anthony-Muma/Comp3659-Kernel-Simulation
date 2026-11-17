@@ -77,8 +77,25 @@ static void LS_OFFSET(uint16_t offset, uint16_t reg, enum ls_flag ls_flag) {
         memory.memory[(uint16_t) address] = cpu.r[reg];
 }
 
-static void ADD(uint16_t operand, uint16_t reg) {
-    cpu.r[reg] += operand;
+static void IMMEDIATE_TO_REGISTER(uint16_t operand, uint16_t reg, enum opcode_type i_r_code) {
+    switch (i_r_code) {
+    case OPCODE_ADD_I_R: cpu.r[reg] += operand; break;
+    case OPCODE_SUB_I_R: cpu.r[reg] -= operand; break;
+    case OPCODE_SET_I_R: cpu.r[reg] = operand; break;
+    default:
+        fprintf(stderr, "IMMEDIATE_TO_REGISTER opcode invalid\n");
+        break;
+    }
+    
+}
+
+static void BRA(uint16_t operand) {
+    int32_t address = address_from_register_offset(operand, cpu.base);
+    if (address < 0) {
+        call_vector(VECTOR_FAULT);
+        return;
+    }
+    cpu.pc = address;
 }
 
 static void run_instruction() {
@@ -133,13 +150,17 @@ static void run_instruction() {
     case OPCODE_TRAP: TRAP(operands[0]); break;
 
     // immediate # operand
-    case OPCODE_ADD_I_R: ADD(operands[0], additional_bits); break;
+    case OPCODE_ADD_I_R: IMMEDIATE_TO_REGISTER(operands[0], additional_bits, OPCODE_ADD_I_R); break;
+    case OPCODE_SUB_I_R: IMMEDIATE_TO_REGISTER(operands[0], additional_bits, OPCODE_SUB_I_R); break;
+    case OPCODE_SET_I_R: IMMEDIATE_TO_REGISTER(operands[0], additional_bits, OPCODE_SET_I_R); break;
 
     case OPCODE_LOAD_S_R: LS_OFFSET(operands[0], additional_bits, LS_LOAD_STACK); break;
     case OPCODE_LOAD_D_R: LS_OFFSET(operands[0], additional_bits, LS_LOAD_DATA); break;
 
     case OPCODE_STORE_R_S: LS_OFFSET(operands[0], additional_bits, LS_STORE_STACK); break;
     case OPCODE_STORE_R_D: LS_OFFSET(operands[0], additional_bits, LS_STORE_DATA); break;
+
+    case OPCODE_BRA: BRA(operands[0]); break;
 
 
     default: call_vector(VECTOR_INVALID); break;

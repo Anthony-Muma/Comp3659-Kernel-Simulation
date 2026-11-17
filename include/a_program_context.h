@@ -19,6 +19,7 @@ struct opcode_data {
 
 struct operand_data {
     uint16_t value;
+    char label[MAX_SYMBOL_SIZE + 1];
     enum operand_type type;
 };
 

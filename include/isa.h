@@ -31,7 +31,11 @@ enum opcode_type {
     OPCODE_LOAD_D_R,
 
     OPCODE_STORE_R_S,
-    OPCODE_STORE_R_D
+    OPCODE_STORE_R_D,
+
+    OPCODE_BRA,
+    OPCODE_BEQ,
+    OPCODE_BNE
 };
 
 enum operand_type {
@@ -72,6 +76,9 @@ static inline const char *opcode_to_string(enum opcode_type type) {
     case OPCODE_LOAD_D_R:   return "LOAD_D_R";
     case OPCODE_STORE_R_S:  return "STORE_R_S";
     case OPCODE_STORE_R_D:  return "STORE_R_D";
+    case OPCODE_BRA:        return "BRA";
+    case OPCODE_BEQ:        return "BEQ";
+    case OPCODE_BNE:        return "BNE";
     }
     return "UNKNOWN_OPCODE";
 }

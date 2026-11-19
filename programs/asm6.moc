@@ -1,0 +1,23 @@
+SHARED NULL 10
+SHARED COUNTER 0
+
+// START
+    BRA TEST_FUNC
+
+// TEST_FUNC
+
+    TRAP __THREAD_CREATE
+    SET 0 R0
+
+    LOCAL X 
+
+    // LOOP
+        ADD 1 R0
+        STORE R0 X
+
+        ADD 1 R1
+        STORE R1 COUNTER
+
+        BRA LOOP
+
+TRAP __EXIT

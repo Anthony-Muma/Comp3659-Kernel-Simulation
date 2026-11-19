@@ -1,41 +1,25 @@
 #ifndef VM_MONITOR_H
 #define VM_MONITOR_H
 
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdbool.h>
 
-#include "config.h"
-
-
-// singleton
 struct vm_monitor {
-    bool show_cpu;
-    bool show_memory_addresses;
-    bool show_code;
-    bool show_address;
-    bool show_data;
-    bool show_stack;
-    bool show_remaining;
-    uint16_t end_program, stack_base;
+    bool show_cpu;                  // Post view, Show cpu registers
+    bool show_address;              // Post view, Show memory address numbers
+    bool show_code;                 // Post view, Expand code section of memory region
+    bool show_data;                 // Post view, Expand data section of memory region
+    bool show_stack;                // Post view, Expand stack section of memory region
+    bool show_remaining;            // Post view, Expand remaining section of memory region
+    uint16_t limit, base_stack;
     uint16_t start_code, end_code;
     uint16_t start_data, end_data;
-
 };
-
-// static void instruction_print(FILE * out, uint16_t opcode, uint16_t operands[], size_t count) {
-//     char buffer[MAX_INSTRUCTION_STRING_LENGTH];
-//     instruction_to_string(opcode, operands, count, buffer);
-//     fprintf(out, "%s", buffer);
-//     // for (size_t i = 0; i < count; i++) {
-//     //     fprintf(out, "%04X", memory.memory[i]);
-//     // }
-// }
 
 // to be used by the kernel to set context
 void monitor_set_reference_points(
-    uint16_t stack_base,
+    uint16_t base_stack,
     uint16_t start_code,
     uint16_t end_code,
     uint16_t start_data,
@@ -43,7 +27,7 @@ void monitor_set_reference_points(
 
 // uses CPU and memory global vars
 // uses reference point from internal struct set by the kernel
-void monitor_pre_run(void);
+void monitor_pre_run(FILE *out);
 
 // uses CPU and memory global vars
 // uses reference point from internal struct set by the kernel

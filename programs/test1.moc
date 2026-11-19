@@ -1,4 +1,4 @@
-
+SHARED NULL 10
 SHARED COUNTER 0
 
 // START
@@ -8,18 +8,16 @@ SHARED COUNTER 0
 
     TRAP __THREAD_CREATE
     SET 0 R0
-    LOCAL X 0
 
+    LOCAL X 
 
     // LOOP
         ADD 1 R0
         STORE R0 X
 
-        SUB 1 R1
+        ADD 1 R1
         STORE R1 COUNTER
-
-        SET 255 R2
 
         BRA LOOP
 
-    TRAP __EXIT
+TRAP __EXIT

@@ -19,10 +19,10 @@
 ;; uses a different stack, ensure local vars 
 ;; structural design tip, define functions below, pop all local vars used
 
-/T:
+// T
     LOCAL       tick    0       ;; re-init of local var via branch before pop results in unexpected behavior
                                 ;; may lead to stack overflow
-/LOOP:
+// LOOP
     LOAD        count   R0
     ADD         R0      R0
     STORE       R0      count   

@@ -11,7 +11,7 @@ int main(int argc, char *argv[]) {
     struct program_struct program;
     assemble_file("./programs/test1.moc", &program);
     cpu.sp = USABLE_MEMORY_CHUCKS;
-    hardware_simulator_loop_post();
+    vm_simulator_loop_post();
     return 0;
 }
 

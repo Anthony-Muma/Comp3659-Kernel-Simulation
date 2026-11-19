@@ -1,6 +1,9 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+
+// Hard set system vars
+
 #define MAX_TASKS 5
 #define MAX_THREAD_NAMES 5
 #define MAX_INSTRUCTION_STRING_LENGTH 32
@@ -25,7 +28,6 @@
 #define MAX_OPERAND_COUNT 15 
 
 // Assembler Config
-
 #define LINE_BUFFER_SIZE 64
 
 // Monitor COLORS

@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "config.h"
 #include "isa.h"
+#include "vm_cpu.h"
 
 
 enum task_state {
@@ -39,7 +40,7 @@ struct task_struct {
     enum task_state state;
 
     struct mm_struct *mm;
-    struct registers thread_context;
+    struct cpu_struct thread_context;
     uint16_t thread_stack_base;
 
     // struct task_struct *prev; replace with basic_container

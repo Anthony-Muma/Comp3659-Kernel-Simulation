@@ -2,6 +2,12 @@
 #include "task.h"
 #include "basic_container.h"
 
+// Keep one private ready queue instead of one copy per file that includes scheduler.h.
+static struct basic_queue ready_queue;
+
+// Define the time slice here so including scheduler.h doesn't create another symbol.
+const int quantum = 3;
+
 struct task_struct * scheduler_rr(struct task_struct * current) {
     // put current task at the back of the ready queue
     if (current) {

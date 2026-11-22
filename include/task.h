@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include "config.h"
+#include "vm_cpu.h"
 #include "isa.h"
 
 
@@ -16,13 +17,14 @@ enum task_state {
     TERMINATED_STATE
 };
 
-struct registers {
-    uint16_t pc;
-    uint16_t sp;
-    uint16_t stat;
-    uint16_t base;
-    uint16_t r[GENERAL_REGISTERS];
-};
+// struct registers {
+//     uint16_t pc;                    // Program counter
+//     uint16_t sp;                    // Stack pointer
+//     uint16_t r[GENERAL_REGISTERS];  // General registers
+//     uint16_t stat;                  // Status register
+//     uint16_t base;                  // Smallest physical memory address for a running process
+//     uint16_t limit;                 // Range of logical addresses allocated to the process 
+// };
 
 struct mm_struct {
     uint16_t start_code, end_code;
@@ -33,13 +35,14 @@ struct mm_struct {
 
 struct task_struct {
     uint16_t pid;
-    uint16_t ppid;
+    // uint16_t ppid;
     
-    uint16_t exit_code;
+    // uint16_t exit_code;
     enum task_state state;
 
     struct mm_struct *mm;
-    struct registers thread_context;
+    //struct registers thread_context;
+    struct cpu_struct thread_context;
     uint16_t thread_stack_base;
 
     // struct task_struct *prev; replace with basic_container

@@ -14,22 +14,28 @@ void load_program_into_memory(struct program_struct *program, struct task_struct
         fprintf(stderr, "Invalid program\n");
         return;
     }
-
-    uint16_t index;
+    static uint16_t index;
 
     // find an empty memory chunk for the process
-    // finds based on the first and last word of the chunk being 0 but I don't think this is a good way to do it. Update later.
-    
-    for (uint16_t i = 0; i < USABLE_MEMORY_CHUCKS / PROCESS_MEMORY_CHUNK; i++) {
+    /*for (uint16_t i = 0; i < USABLE_MEMORY_CHUCKS / PROCESS_MEMORY_CHUNK; i++) {
         if (memory.memory[i * PROCESS_MEMORY_CHUNK] == 0 && memory.memory[i * PROCESS_MEMORY_CHUNK + PROCESS_MEMORY_CHUNK - 1] == 0) {
             index = i;
             break;
         }
+    }*/
+
+    // Bound check
+    if (index < 0 || index >= USABLE_MEMORY_CHUCKS) {
+        fprintf(stderr, "No available memory chunk space for the process\n");
+        return;
     }
+
     // Load the program into memory
     for (uint16_t i = 0; i < program->count; i++) {
         memory.memory[PROCESS_MEMORY_CHUNK * index + i] = program->file[i];
     }
+    index++;
+
     // Set the task's thread context to point to the start of the program
     task->thread_context.pc = PROCESS_MEMORY_CHUNK * index;
     task->thread_context.sp = PROCESS_MEMORY_CHUNK * index + PROCESS_MEMORY_CHUNK; // Set stack pointer to the top of process memory chunk

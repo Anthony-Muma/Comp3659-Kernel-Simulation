@@ -15,6 +15,11 @@ enum symbol_type {
     SYMBOL_LABEL
 };
 
+/**
+ * name
+ * type
+ * value
+ */
 struct symbol_struct {
     char name[MAX_SYMBOL_SIZE + 1];
     enum symbol_type type;

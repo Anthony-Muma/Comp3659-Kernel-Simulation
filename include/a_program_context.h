@@ -70,15 +70,15 @@ static struct data_block *data_block_dequeue(struct program_context *program_con
 
 static struct data_block *malloc_data_block() {
     struct data_block *block = malloc(sizeof(struct data_block));
-    memset(block, 0, sizeof(struct data_block));
     if (block == NULL) { perror("data_block malloc failed"); exit(EXIT_FAILURE); } // Critical error
+    memset(block, 0, sizeof(struct data_block));
     return block;
 }
 
 static struct code_block *malloc_code_block() {
     struct code_block *block = malloc(sizeof(struct code_block));
-    memset(block, 0, sizeof(struct code_block));
     if (block == NULL) { perror("code_block malloc failed"); exit(EXIT_FAILURE); } // Critical error
+    memset(block, 0, sizeof(struct code_block));
     return block;
 }
 

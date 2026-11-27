@@ -4,8 +4,11 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include "isa.h"
+#include "vm_cpu.h"
+#include "vm_memory.h"
 
-struct vm_monitor {
+struct vm_monitor_config {
     bool show_cpu;                  // Post view, Show cpu registers
     bool show_address;              // Post view, Show memory address numbers
     bool show_code;                 // Post view, Expand code section of memory region
@@ -27,10 +30,8 @@ void monitor_set_reference_points(
 
 // uses CPU and memory global vars
 // uses reference point from internal struct set by the kernel
-void monitor_pre_run(FILE *out);
+void display_instruction(FILE *out, struct instruction_struct *instr);
 
-// uses CPU and memory global vars
-// uses reference point from internal struct set by the kernel
-void monitor_post_run(FILE *out);
+void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *memory);
 
 #endif

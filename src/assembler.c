@@ -42,17 +42,18 @@ int string_to_uint16(const char *str, uint16_t *out_val) {
 static struct symbol_table symbol_table;
 static struct program_context program_context;
 
-enum assembler_status {
-    ASSEMBLER_INVALID_UINT16 = -10,
-    ASSEMBLER_NO_SYMBOL,
-    ASSEMBLER_INVALID_OPCODE,
-    ASSEMBLER_INVALID_OPERAND,
-    ASSEMBLER_INVALID_REGISTER,
-    ASSEMBLER_OK = 0
-};
+// enum assembler_status {
+//     ASSEMBLER_INVALID_UINT16 = -10,
+//     ASSEMBLER_NO_SYMBOL_FOUND,
+//     ASSEMBLER_INVALID_INSTRUCTION,
+//     ASSEMBLER_INVALID_OPERAND,
+//     ASSEMBLER_INVALID_REGISTER,
+//     ASSEMBLER_OPEN_FILE_FAIL,
+//     ASSEMBLER_OK = 0
+// };
 
-// TODO: Add
-static const char *error_token = NULL;
+// // TODO: Add
+// static const char *error_token = NULL;
 
 static int handle_label() {
 
@@ -354,11 +355,12 @@ static int handle_branch(enum opcode_type branch_code) {
 
 static int load_new_block(char * line_buffer) {
     const char *token = strtok(line_buffer, delims);
-    if (token == NULL) return -1;
+    if (token == NULL) return 0;
 
     if (strcmp(token, "SHARED") == 0) return handle_shared();
-    if (strcmp(token, "//") == 0) return handle_label();
     if (strcmp(token, "LOCAL") == 0) return handle_local();
+    if (strcmp(token, "//") == 0) return handle_label();
+
     if (strcmp(token, "STORE") == 0) return handle_store();
     if (strcmp(token, "LOAD") == 0) return handle_load();
     if (strcmp(token, "TRAP") == 0) return handle_trap();
@@ -369,7 +371,7 @@ static int load_new_block(char * line_buffer) {
 
     if (strcmp(token, "BRA") == 0) return handle_branch(OPCODE_BRA);
     if (strcmp(token, "BEQ") == 0) return handle_branch(OPCODE_BEQ);
-    if (strcmp(token, "BNE") == 0) return handle_branch(OPCODE_BEQ);
+    if (strcmp(token, "BNE") == 0) return handle_branch(OPCODE_BNE);
 
     return -1;
 }
@@ -392,8 +394,13 @@ static int assemble_blocks(struct program_struct *program) {
     while ((code_block = code_block_dequeue(&program_context)) != NULL) {
         binary = 0x0000;
         size++;
+
+        if (program->count >= MAX_COMPILED_WORD_SIZE) {
+            fprintf(stderr, "Pass-2 error block %d: Program too large\n", (int) size);
+            exit(EXIT_FAILURE);
+        }
+
         if (code_block->type == CODE_BLOCK_OPCODE) {
-            // Nop may be included later, change later
             if (code_block->data.opcode.type == OPCODE_INVALID) {
                 fprintf(stderr, "Pass-2 error block %d: Could not resolve opcode type\n", (int) size);
                 exit(EXIT_FAILURE);
@@ -434,19 +441,24 @@ static int assemble_blocks(struct program_struct *program) {
         printf("0x%04X, ", binary);
         free(code_block);
 
-        memory.memory[size - 1] = binary; // TEMP, REMOVE LATER
+        // memory.memory[size - 1] = binary; // TEMP, REMOVE LATER
         
     }
     
     // printf("DATA START\n");
     while ((data_block = data_block_dequeue(&program_context)) != NULL) {
+        if (program->count >= MAX_COMPILED_WORD_SIZE) {
+            fprintf(stderr, "Pass-2 error block %d: Program too large\n", (int) size);
+            exit(EXIT_FAILURE);
+        }
+
         size++;
         binary = data_block->value;
         program->file[program->count++] = binary;
         printf("0x%04X, ", binary);
         free(data_block);
 
-        memory.memory[size - 1] = binary; // TEMP, REMOVE LATER
+        // memory.memory[size - 1] = binary; // TEMP, REMOVE LATER
     }
     printf("\n");
 
@@ -457,7 +469,7 @@ static int assemble_blocks(struct program_struct *program) {
 }
 
 int assemble_file(const char *filename, struct program_struct *program) {
-
+    memset(program, 0, sizeof(struct program_struct));
     program_context_init(&program_context);
     symbol_table_init(&symbol_table);
 
@@ -492,8 +504,8 @@ int assemble_file(const char *filename, struct program_struct *program) {
     fclose(file_ptr);
 
 
-    print_symbol_table(stdout, &symbol_table);
-    //print_program_context(stdout, &program_context);
+    // print_symbol_table(stdout, &symbol_table);
+    // print_program_context(stdout, &program_context);
 
     assemble_blocks(program);
     return 0;

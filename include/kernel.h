@@ -1,6 +1,8 @@
 #ifndef KERNEL_H
 #define KERNEL_H
 
-void load_kernel(void);
+#include "isa.h"
+
+void kernel_boot(const char *filenames[]);
 
 #endif

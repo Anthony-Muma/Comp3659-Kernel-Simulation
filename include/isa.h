@@ -58,6 +58,14 @@ struct program_struct {
     uint16_t count; // Change to size_t
 };
 
+#define OPCODE_SHIFT                8
+#define OPERAND_COUNT_MASK          0x00F0
+#define OPERAND_COUNT_SHIFT         4
+#define AUX_MASK                    0x000F
+
+#define AUX_REGISTER_MAIN(b)        b & 0x3
+#define AUX_REGISTER_SECONDARY(b)   (b >> 2) & 0x3
+
 struct instruction_struct {
     uint16_t opcode : 8;
     uint16_t auxiliary : 4;
@@ -67,10 +75,6 @@ struct instruction_struct {
 
 const char *opcode_to_string(enum opcode_type type);
 
-#define MNEMONIC_WIDTH 9
-
-const char *instruction_to_string(uint16_t opcode, uint16_t operands[], size_t count, char buffer[MAX_INSTRUCTION_STRING_LENGTH]);
-
-void instruction_print(FILE * out, uint16_t opcode, uint16_t operands[], size_t count);
+const char *aux_reg_to_string(uint16_t reg);
 
 #endif

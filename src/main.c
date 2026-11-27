@@ -16,6 +16,7 @@ static void bare_loader(const char *filename) {
 }
 
 int main(int argc, char *argv[]) {
+    fprintf(stdout, "Welcome!, Launching bare metal\n");
     (void) argc;
     (void) argv;
 
@@ -23,5 +24,7 @@ int main(int argc, char *argv[]) {
     bare_loader("./programs/test1.moc");
 
     vm_simulator_loop_post();
+
+    fprintf(stdout, "Goodbye\n");
     return 0;
 }

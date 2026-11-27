@@ -4,6 +4,7 @@
 #include "vm_memory.h"
 #include "vm_cpu.h"
 #include "config.h"
+#include "isa.h"
 
 static struct vm_monitor_config config = {
     .start_code = 0,
@@ -44,15 +45,28 @@ void display_instruction(FILE *out, struct instruction_struct *instr) {
     fprintf(out, " > ");
 
     if (instr == NULL) {
-        fprintf(out, " COULD NOT READ INSTRUCTION\n");
+        fprintf(out, " COULD NOT READ INSTRUCTION");
     } else {
-        instruction_print(stdout, instr->opcode, instr->operands, (size_t) instr->operand_count);
+        fprintf(out, "%-*s", 10, opcode_to_string((enum opcode_type) instr->opcode));
+
+        if (instr->opcode == OPCODE_LOAD_D_R || instr->opcode == OPCODE_LOAD_S_R) {
+            fprintf(out, "[ %s ] ", aux_reg_to_string(AUX_REGISTER_MAIN(instr->auxiliary)));
+        }
+
+        for (int i = 0; i < instr->operand_count; i++)
+            fprintf(out, "0x%04X ", instr->operands[i]);
+        
+        if (instr->opcode == OPCODE_STORE_R_D || 
+            instr->opcode == OPCODE_STORE_R_S ||
+            instr->opcode == OPCODE_ADD_I_R ||
+            instr->opcode == OPCODE_SUB_I_R ||
+            instr->opcode == OPCODE_SET_I_R
+        ) {
+            fprintf(out, "[ %s ] ", aux_reg_to_string(AUX_REGISTER_MAIN(instr->auxiliary)));
+        }
     }
+    fprintf(out, " > ");
 }
-
-
-// uses CPU and memory global vars
-// uses reference point from internal struct set by the kernel
 
 
 void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *memory) {

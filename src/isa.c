@@ -26,52 +26,12 @@ const char *opcode_to_string(enum opcode_type type) {
     return "UNKNOWN_OPCODE";
 }
 
-#define MNEMONIC_WIDTH 9
-
-const char *instruction_to_string(uint16_t opcode, uint16_t operands[], size_t count, char buffer[MAX_INSTRUCTION_STRING_LENGTH]) {
-    const char *name = opcode_to_string((enum opcode_type)opcode);
-    size_t offset = 0;
-    int written;
-
-    if (count == 0) {
-        // No operands: no padding, so no trailing whitespace
-        snprintf(buffer, MAX_INSTRUCTION_STRING_LENGTH, "%s", name);
-        return buffer;
+const char *aux_reg_to_string(uint16_t reg) {
+    reg = AUX_REGISTER_MAIN(reg);
+    switch (reg) {
+    case 0:     return "R0";
+    case 1:     return "R1";
+    case 2:     return "R2";
+    default:    return "R-INVALID";
     }
-
-    // Pad mnemonic to a fixed column, plus one space before the operands
-    written = snprintf(buffer, MAX_INSTRUCTION_STRING_LENGTH,
-                       "%-*s ", MNEMONIC_WIDTH, name);
-    if (written < 0) {
-        buffer[0] = '\0';
-        return buffer;
-    }
-    offset = (size_t)written;
-
-    for (size_t i = 0; i < count; i++) {
-        if (offset >= MAX_INSTRUCTION_STRING_LENGTH - 1) {
-            break; // buffer full, already NUL-terminated
-        }
-
-        written = snprintf(buffer + offset,
-                           MAX_INSTRUCTION_STRING_LENGTH - offset,
-                           "%s0x%04X",
-                           i == 0 ? "" : ", ",
-                           operands[i]);
-        if (written < 0) {
-            break;
-        }
-        offset += (size_t)written;
-    }
-
-    return buffer;
-}
-
-void instruction_print(FILE * out, uint16_t opcode, uint16_t operands[], size_t count) {
-    char buffer[MAX_INSTRUCTION_STRING_LENGTH];
-    instruction_to_string(opcode, operands, count, buffer);
-    fprintf(out, "%s", buffer);
-    // for (size_t i = 0; i < count; i++) {
-    //     fprintf(out, "%04X", memory.memory[i]);
-    // }
 }

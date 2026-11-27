@@ -24,12 +24,14 @@ enum vectors {
     VECTOR_COUNT
 };
 
+/* --------------------------- GLOBAL VECTOR TABLE -------------------------- */
+
 extern void (*vector_table[VECTOR_COUNT])(void);
 
-// Helpers 
+/* --------------------------- FUNCTION PROTOTYPES -------------------------- */
 
-int set_vector(int vector_number, void (*vector)(void));
+int vector_set(int vector_number, void (*vector)(void));
 
-int call_vector(int vector_number);
+int vector_call(int vector_number);
 
 #endif

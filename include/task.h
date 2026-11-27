@@ -54,4 +54,9 @@ void task_create_thread(struct task_struct *task);
 struct task_struct *task_create_process(struct program_struct *program);
 void clear_task_struct(struct task_struct *task);
 
+// Tests
+void test_clear_task_struct();
+void test_load_program_into_memory();
+void print_task_struct(const struct task_struct *task, FILE *out);
+
 #endif

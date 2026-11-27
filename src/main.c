@@ -3,6 +3,8 @@
 #include "config.h"
 #include "vm_memory.h"
 #include "vm_simulator.h"
+#include "k_scheduler.h"
+#include "k_task_manager.h"
 
 static void bare_loader(const char *filename) {
     struct program_struct program;
@@ -16,6 +18,9 @@ static void bare_loader(const char *filename) {
 }
 
 int main(int argc, char *argv[]) {
+    //test_load_program_into_memory();
+    //test_task_manager();
+    //test_scheduler_rr();
     fprintf(stdout, "Welcome!, Launching bare metal\n");
     (void) argc;
     (void) argv;

@@ -11,13 +11,13 @@ static struct vm_monitor_config config = {
     .end_code = 0,
     .start_data = 0,
     .end_data = 0,
-    .limit = USABLE_MEMORY_CHUCKS,
+    .limit = USABLE_MEMORY_CHUCKS, // not used
     .base_stack = USABLE_MEMORY_CHUCKS,
     .show_code = true,
     .show_data = true,
-    .show_remaining = false,
+    .show_remaining = true,
     .show_stack = true,
-    .show_address = true
+    .show_other = true
 };
 
 // to be used by the kernel to set context
@@ -74,8 +74,8 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
 
     bool enable_dots = true;
     bool enable_display = true;
-    for (uint16_t i = config.start_code; i < config.limit + config.start_code; i++) {
-
+    //for (uint16_t i = config.start_code; i < config.limit + config.start_code; i++) {
+    for (uint16_t i = 0; i < USABLE_MEMORY_CHUCKS; i++) {
         // Code segment
         if (i >= config.start_code && i < config.end_code) {
             fprintf(out, CODE_COLOUR);
@@ -92,6 +92,11 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
             enable_display = config.show_stack;
 
         // Remaining segment
+        } else if (config.start_code > i || i >= config.base_stack) {
+            fprintf(out, OTHER_COLOUR);
+            enable_display = config.show_other;
+
+    
         } else {
             fprintf(out, RESET);
             enable_display = config.show_remaining;

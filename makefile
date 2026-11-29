@@ -21,7 +21,7 @@
 TARGET   := app
 CC       := gcc
 CSTD     := -std=c11
-WARNINGS := -Wall -Wextra -Wpedantic
+WARNINGS := -Wall -Wextra -Wpedantic #-fanalyzer
 OPT      := -O0 -g
 # CPPFLAGS: add defines/includes, e.g. -DDEBUG -Ithird_party/foo
 CPPFLAGS := -Iinclude

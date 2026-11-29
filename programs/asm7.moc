@@ -1,0 +1,24 @@
+    SHARED W 30
+    SHARED X 20
+    LOCAL Y 10
+    LOCAL Z 
+
+// LABEL
+
+TRAP __EXIT
+
+    LOAD X R0
+    LOAD Y R1
+    LOAD Z R2
+
+    ADD 2 R0
+    SUB 1 R1
+    SET 0 R2
+
+    STORE R0 X 
+    STORE R1 Y 
+    STORE R2 Z
+
+    BRA LABEL
+
+    TRAP __EXIT

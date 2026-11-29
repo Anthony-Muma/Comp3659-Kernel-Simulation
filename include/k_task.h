@@ -1,30 +1,22 @@
-#ifndef TASK_H
-#define TASK_H
+#ifndef K_TASK_H
+#define K_TASK_H
 
 #include <stdint.h>
 #include "config.h"
 #include "vm_cpu.h"
 #include "isa.h"
+#include "k_task.h"
 
 
 enum task_state {
-    NEW_STATE,
-    READY_STATE,
-    RUNNING_STATE,
-    BLOCK_SLEEP_STATE,
-    BLOCK_THREAD_STATE,
-    BLOCK_SEM_STATE,
-    TERMINATED_STATE
+    TASK_STATE_NEW,
+    TASK_STATE_READY,
+    TASK_STATE_RUNNING,
+    TASK_STATE_BLOCK_SLEEP,
+    TASK_STATE_BLOCK_THREAD,
+    TASK_STATE_BLOCK_SEM,
+    TASK_STATE_TERMINATED
 };
-
-// struct registers {
-//     uint16_t pc;                    // Program counter
-//     uint16_t sp;                    // Stack pointer
-//     uint16_t r[GENERAL_REGISTERS];  // General registers
-//     uint16_t stat;                  // Status register
-//     uint16_t base;                  // Smallest physical memory address for a running process
-//     uint16_t limit;                 // Range of logical addresses allocated to the process 
-// };
 
 struct mm_struct {
     uint16_t start_code, end_code;
@@ -41,18 +33,18 @@ struct task_struct {
     enum task_state state;
 
     struct mm_struct *mm;
-    //struct registers thread_context;
     struct cpu_struct thread_context;
     uint16_t thread_stack_base;
 
     // struct task_struct *prev; replace with basic_container
     // struct task_struct *next;
-    uint16_t priority;
+    // uint16_t priority;
 };
 
-void task_create_thread(struct task_struct *task);
+struct task_struct *task_create_thread(struct task_struct *task);
 struct task_struct *task_create_process(struct program_struct *program);
 void clear_task_struct(struct task_struct *task);
+void task_init();
 
 // Tests
 void test_clear_task_struct();

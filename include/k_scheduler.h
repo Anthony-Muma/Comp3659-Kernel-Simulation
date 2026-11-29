@@ -1,12 +1,11 @@
-#ifndef SCHEDULER_H
-#define SCHEDULER_H
+#ifndef K_SCHEDULER_H
+#define K_SCHEDULER_H
 
-#include "task.h"
-
-// Round-robin scheduler returns the next task to run, or NULL if no tasks are ready and places the current task at the back of the ready queue if it is not terminated
-struct task_struct * scheduler_rr(struct task_struct * current);
+#include "k_task.h"
 
 void scheduler_init();
-void test_scheduler_rr();
+
+void scheduler_add_ready(struct task_struct *t);
+struct task_struct *scheduler_get_next();
 
 #endif

@@ -78,6 +78,7 @@ struct task_struct *task_create_process(struct program_struct *program) {
 
     task->state = TASK_STATE_NEW;
     task->pid = pid_counter++;
+    task->mm->thread_pid[0] = task->pid;
 
     return task;
 }
@@ -147,12 +148,26 @@ struct task_struct *task_create_thread(struct task_struct *task) {
 
 void clear_task_struct(struct task_struct *task) {
     // queue_remove(&active_tasks, task);
-    if (task) {
-        if(task->mm) {
-            free(task->mm);
-        }
-        free(task);
+    if (task == NULL) {
+        return;
     }
+    struct mm_struct *mm = task->mm;
+    if (mm != NULL) {
+        bool still_in_use = false;
+
+        for(int i = 0; i < MAX_THREAD_NAMES; i++) {
+            if(mm->thread_pid[i] == task->pid) {
+                mm->thread_pid[i] = 0; // sign task out
+            }
+            else if (mm->thread_pid[i] != 0) {
+                still_in_use = true; // someone else remains
+            }
+        }
+        if (!still_in_use) {
+            free(mm);
+        }
+    }
+    free(task);
 }
 
 

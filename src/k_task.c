@@ -1,4 +1,5 @@
 #include "k_task.h"
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "vm_memory.h"
@@ -80,8 +81,69 @@ struct task_struct *task_create_process(struct program_struct *program) {
 
     return task;
 }
+static int find_free_slot (struct mm_struct *mm) {
+    int partition_end = mm->start_code + PROCESS_MEMORY_CHUNK;
 
-struct task_struct *task_create_thread(struct task_struct *task) {}
+    for (int i = 1; i < MAX_THREAD_NAMES; i++) {
+        if (mm->thread_pid[i] == 0) {
+            int slot_sp = partition_end - STACK_SZ * i;
+            int lowest_word = slot_sp - STACK_SZ;
+
+            if (lowest_word < mm-> end_data) {
+                return -1;  // give up since stack would overwrite data
+            }
+            return i; // slot is free and fits
+        }
+    }
+    return -1; // every slot is taken
+}
+
+struct task_struct *task_create_thread(struct task_struct *task) {
+    struct mm_struct *mm = task->mm;
+
+    // find slot
+    int slot = find_free_slot(mm);
+    if (slot < 0) {
+        fprintf(stderr, "No stack space for a new thread \n");
+        return NULL;
+    }
+    // r0 contains entry point
+    uint16_t entry = task->thread_context.r[0];
+    if (entry >= mm->end_code - mm->start_code) {
+        fprintf(stderr,"Invalid entry point \n");
+        return NULL;
+    }
+    // create new task
+    struct task_struct *thread = malloc(sizeof(struct task_struct));
+    if (thread == NULL) {
+        fprintf(stderr, "Failed to allocate memory for thread \n");
+        return NULL;
+    }
+    memset(thread, 0, sizeof(struct task_struct));
+
+    // share parent's memory map
+    thread-> mm = mm;
+
+    // set up thread's stack and cpu
+    uint16_t stack_top = mm->start_code + PROCESS_MEMORY_CHUNK - STACK_SZ *slot;
+    thread->thread_stack_base = stack_top;
+    thread->thread_context.sp = stack_top;
+    thread->thread_context.pc = mm->start_code + entry;
+    thread->thread_context.base = task-> thread_context.base;
+    thread-> thread_context.limit = task->thread_context.limit;
+
+    //register thread
+
+    if (queue_push(&task_queue,thread) < 0) {
+        free(thread);
+        return NULL;
+    }
+    thread->state = TASK_STATE_NEW;
+    thread->pid = pid_counter++;
+    mm->thread_pid[slot] = thread->pid;
+    return thread;
+
+}
 
 void clear_task_struct(struct task_struct *task) {
     // queue_remove(&active_tasks, task);

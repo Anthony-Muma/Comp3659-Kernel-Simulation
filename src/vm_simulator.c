@@ -233,12 +233,12 @@ static void execute_immediate_to_register(uint16_t operand, uint16_t reg, enum o
 }
 
 /*
-static void execute_register_to_register(uint16_t additional_bits, enum opcode_type r_r_code) {
+static void execute_register_to_register(uint16_t auxiliary_bits, enum opcode_type r_r_code) {
 
     // 0x  _ _ 0 [qqrr]
 
-    uint16_t src_reg = additional_bits >> 2;
-    uint16_t dest_reg = additional_bits & 0x03;
+    uint16_t src_reg = auxiliary_bits >> 2;
+    uint16_t dest_reg = auxiliary_bits & 0x03;
 
     switch (r_r_code) {
     case OPCODE_ADD_R_R: cpu.r[dest_reg] += cpu.r[src_reg]; break;

@@ -32,6 +32,7 @@ const char *aux_reg_to_string(uint16_t reg) {
     case 0:     return "R0";
     case 1:     return "R1";
     case 2:     return "R2";
+    case 3:     return "R3";
     default:    return "R-INVALID";
     }
 }

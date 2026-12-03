@@ -121,9 +121,11 @@ int vm_run_instruction() {
 
     fetch_result >= 0 ? display_instruction(stdout, &instr) : display_instruction(stdout, NULL);
 
+    fflush(stdout);
     int c;
     if (((c = getchar()) == 'e') || (c == EOF))
-        return -1; // Halt
+        return -1;
+    printf("\n");
 
     // Fetch failed
     if (fetch_result < 0) {
@@ -151,7 +153,7 @@ void vm_simulator_loop_post() {
     while (vm_run_instruction() >= 0) {
         tick++;
 
-        if (tick == 3) {
+        if (tick == 5) {
             vector_call(VECTOR_TIMER);
             tick = 0;
         }

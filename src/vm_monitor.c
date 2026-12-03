@@ -70,7 +70,7 @@ void display_instruction(FILE *out, struct instruction_struct *instr) {
 
 
 void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *memory) {
-    fprintf(out, PC_COLOUR"pc=0x%04X, " SP_COLOUR"sp=0x%04X, " RESET"R0=0x%04X, R1=0x%04X, R2=0x%04X \n", cpu->pc, cpu->sp, cpu->r[0], cpu->r[1], cpu->r[2]);
+    fprintf(out, PC_COLOUR"pc=0x%04X, " SP_COLOUR"sp=0x%04X, " RESET"R0=0x%04X, R1=0x%04X, R2=0x%04X, R3=0x%04X \n", cpu->pc, cpu->sp, cpu->r[0], cpu->r[1], cpu->r[2], cpu->r[3]);
 
     bool enable_dots = true;
     bool enable_display = true;

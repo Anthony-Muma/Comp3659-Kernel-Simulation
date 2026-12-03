@@ -3,7 +3,7 @@
 #include "vm_cpu.h"
 #include "vm_memory.h"
 #include "k_manager.h"
-
+#include "k_task.h"
 #include <stdio.h>
 
 /* ---------------------------- VECTOR PROTOTYPES --------------------------- */
@@ -31,7 +31,7 @@ void kernel_boot(const char *filenames[]) {
     // ... 
     vector_set(VECTOR_EXIT, vector_exit_handler);
     vector_set(VECTOR_TIMER, vector_timer_handler);
-    // vector_set(VECTOR_THREAD_CREATE, vector_thread_create);
+    vector_set(VECTOR_THREAD_CREATE, vector_thread_create_handler);
     // ...
 
 

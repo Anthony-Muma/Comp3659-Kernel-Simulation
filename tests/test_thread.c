@@ -1,10 +1,13 @@
 /**
- * Tests for task_create_thread
+ * Tests for task_create_thread and the VECTOR_THREAD_CREATE handler
  */
 
 #include <stdio.h>
 
 #include "k_task.h"
+#include "k_dispatcher.h"
+#include "k_scheduler.h"
+#include "vm_cpu.h"
 #include "config.h"
 
 #define CODE_SIZE 10
@@ -96,8 +99,39 @@ static void test_stack_fit(struct task_struct *exact, struct task_struct *too_bi
     check(task_create_thread(too_big) == NULL, "refused when data is one word too large");
 }
 
+static void test_handler(struct task_struct *parent) {
+    printf("\n--- Trap handler ---\n");
+
+    // Free two slots by hand, and make the parent the running task
+    parent->mm->thread_pid[3] = 0;
+    parent->mm->thread_pid[4] = 0;
+    parent->thread_context.r[0] = 4; // entry point
+    dispatcher_restore_context(parent, &cpu);
+
+    uint16_t pc = cpu.pc;
+    uint16_t sp = cpu.sp;
+    vector_thread_create_handler();
+
+    struct task_struct *t = scheduler_get_next();
+    check(t != NULL, "new thread is on the ready queue");
+    if (t == NULL) return;
+    print_thread("thread", t);
+
+    check(cpu.r[0] == t->pid, "parent's R0 holds the new pid");
+    check(t->thread_context.pc == parent->mm->start_code + 4, "thread starts at the entry point");
+    check(t->state == TASK_STATE_READY, "thread state is READY");
+    check(cpu.pc == pc && cpu.sp == sp, "parent continues where it was");
+
+    // A slot is still free, so the entry point is the only reason to refuse
+    cpu.r[0] = CODE_SIZE;
+    vector_thread_create_handler();
+    check(cpu.r[0] == 0, "parent's R0 is 0 when creation fails");
+    check(scheduler_get_next() == NULL, "nothing is scheduled when creation fails");
+}
+
 int main(void) {
     task_init();
+    scheduler_init();
 
     // Largest data segment that still leaves room for the main stack and one thread stack
     uint16_t exact_data = PROCESS_MEMORY_CHUNK - 2 * STACK_SZ - CODE_SIZE;
@@ -119,6 +153,8 @@ int main(void) {
     test_bad_entry(normal);
 
     test_stack_fit(exact, too_big);
+
+    test_handler(normal);
 
     printf("\n%d passed, %d failed\n", passed, failed);
     return failed == 0 ? 0 : 1;

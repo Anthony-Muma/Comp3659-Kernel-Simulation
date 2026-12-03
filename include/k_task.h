@@ -5,8 +5,6 @@
 #include "config.h"
 #include "vm_cpu.h"
 #include "isa.h"
-#include "k_task.h"
-
 
 enum task_state {
     TASK_STATE_NEW,
@@ -42,6 +40,7 @@ struct task_struct {
 };
 
 struct task_struct *task_create_thread(struct task_struct *task);
+void vector_thread_create_handler(void);
 struct task_struct *task_create_process(struct program_struct *program);
 void clear_task_struct(struct task_struct *task);
 void task_init();

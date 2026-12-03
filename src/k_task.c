@@ -7,6 +7,8 @@
 #include "basic_container.h"
 #include "config.h"
 // #include "k_task_manager.h"
+#include "k_dispatcher.h"
+#include "k_scheduler.h"
 struct basic_queue task_queue;
 
 static uint16_t pid_counter = 1;
@@ -145,7 +147,27 @@ struct task_struct *task_create_thread(struct task_struct *task) {
     return thread;
 
 }
+void vector_thread_create_handler(void) {
+    // Pause running task to save current registers
 
+    struct task_struct *parent = dispatcher_save_context(&cpu);
+    if (parent == NULL) {
+        return;
+    }
+
+    // create thread and prepare it to run
+    struct task_struct *thread = task_create_thread(parent);
+    if (thread != NULL) {
+        scheduler_add_ready(thread);
+        parent -> thread_context.r[0] = thread->pid;
+    }
+    else {
+        parent ->thread_context.r[0] = 0;
+    }
+
+    // resume parent
+    dispatcher_restore_context(parent,&cpu);
+}
 void clear_task_struct(struct task_struct *task) {
     // queue_remove(&active_tasks, task);
     if (task == NULL) {

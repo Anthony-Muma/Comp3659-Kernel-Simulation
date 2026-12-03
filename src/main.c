@@ -1,4 +1,4 @@
-#include "a_assembler.h"
+#include "assembler.h"
 #include "vm_cpu.h"
 #include "config.h"
 #include "vm_memory.h"

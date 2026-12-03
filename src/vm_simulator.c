@@ -1,16 +1,15 @@
-#include <stdint.h>
-#include <stdbool.h>
-#include <stdio.h>
+#include "vm_simulator.h"
+#include "vm_cpu.h"
+#include "vm_memory.h"
+#include "vm_monitor.h"
+#include "vector_table.h"
 
 #include "config.h"
 #include "isa.h"
 
-#include "vm_cpu.h"
-#include "vm_memory.h"
-#include "vm_monitor.h"
-#include "vm_simulator.h"
-
-#include "vector_table.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <stdio.h>
 
 /* --------------------------------- HELPERS -------------------------------- */
 /**
@@ -55,7 +54,7 @@ static void execute_branch(uint16_t operand);
 static void execute_trap(uint16_t operand);
 static void execute_load_store(uint16_t offset, uint16_t reg, enum opcode_type ls_code);
 static void execute_immediate_to_register(uint16_t operand, uint16_t reg, enum opcode_type i_r_code);
-//static void execute_register_to_register(uint16_t additional_bits, enum opcode_type r_r_code);
+static void execute_register_to_register(uint16_t auxilary_bits, enum opcode_type r_r_code);
 
 /* ------------------------- FETCH, DECODE, EXECUTE ------------------------- */
 
@@ -99,6 +98,10 @@ void decode_execute_instruction(struct instruction_struct *instr) {
     case OPCODE_ADD_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_ADD_I_R); break;
     case OPCODE_SUB_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_SUB_I_R); break;
     case OPCODE_SET_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_SET_I_R); break;
+
+    case OPCODE_ADD_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_ADD_R_R); break;
+    case OPCODE_SUB_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_SUB_R_R); break;
+    case OPCODE_SET_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_SET_R_R); break;
 
     // Offset # operand
     case OPCODE_LOAD_S_R:   execute_load_store(instr->operands[0], instr->auxiliary, OPCODE_LOAD_S_R); break;
@@ -172,6 +175,13 @@ static void execute_push_initialize(uint16_t operand) {
     cpu.sp--;
 
     // TODO: Check MPU
+    int32_t address = add_offset_to_address_register(1, cpu.sp);
+
+    // Overflow and underflow check
+    if (address < 0) {
+        vector_call(VECTOR_FAULT);
+        return;
+    }
 
     memory.memory[cpu.sp] = operand;
 }
@@ -232,7 +242,6 @@ static void execute_immediate_to_register(uint16_t operand, uint16_t reg, enum o
     }
 }
 
-/*
 static void execute_register_to_register(uint16_t auxiliary_bits, enum opcode_type r_r_code) {
 
     // 0x  _ _ 0 [qqrr]
@@ -249,4 +258,4 @@ static void execute_register_to_register(uint16_t auxiliary_bits, enum opcode_ty
         break;
     }
 }
-*/
+

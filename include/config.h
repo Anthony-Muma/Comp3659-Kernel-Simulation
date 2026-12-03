@@ -52,4 +52,6 @@
 #define OTHER_COLOUR "\033[1;90m"
 
 #define ERROR_RED "\033[1;31m"
+#define WARNING_YELLOW "\033[1;33m"
+
 #endif

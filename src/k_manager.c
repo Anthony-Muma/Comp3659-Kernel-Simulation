@@ -3,7 +3,7 @@
 #include "k_scheduler.h"
 #include "k_dispatcher.h"
 #include "vm_cpu.h"
-#include "a_assembler.h"
+#include "assembler.h"
 
 void manager_init() {
     task_init();

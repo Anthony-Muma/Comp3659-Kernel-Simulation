@@ -19,6 +19,7 @@
 #define MAX_COMPILED_WORD_SIZE 256
 #define MAX_SYMBOL_SIZE 16
 #define MAX_SYMBOL_TABLE_SIZE 20
+#define MAX_SEMAPHORES 5
 
 // DONT CHANGE FROM 3
 // bbbb bbbb oooo qqrr, rr and qq is 3 max

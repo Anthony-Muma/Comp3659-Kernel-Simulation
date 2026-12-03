@@ -5,6 +5,7 @@
 #include "k_manager.h"
 #include "k_task.h"
 #include <stdio.h>
+#include "k_semaphore.h"
 
 /* ---------------------------- VECTOR PROTOTYPES --------------------------- */
 
@@ -27,6 +28,7 @@ static void vector_timer_handler(void);
 void kernel_boot(const char *filenames[]) {
     manager_init();
     manager_load(filenames);
+    semaphore_init();
 
     // ... 
     vector_set(VECTOR_EXIT, vector_exit_handler);

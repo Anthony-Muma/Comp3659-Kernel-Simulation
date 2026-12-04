@@ -34,6 +34,10 @@ void kernel_boot(const char *filenames[]) {
     vector_set(VECTOR_EXIT, vector_exit_handler);
     vector_set(VECTOR_TIMER, vector_timer_handler);
     vector_set(VECTOR_THREAD_CREATE, vector_thread_create_handler);
+
+    vector_set(VECTOR_SEM_INIT, vector_sem_init_handler);
+    vector_set(VECTOR_SEM_WAIT, vector_sem_wait_handler);
+    vector_set(VECTOR_SEM_POST, vector_sem_post_handler);
     // ...
 
 

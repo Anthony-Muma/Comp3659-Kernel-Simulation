@@ -27,13 +27,15 @@ void monitor_set_reference_points(
     uint16_t start_code,
     uint16_t end_code,
     uint16_t start_data,
-    uint16_t end_data)
+    uint16_t end_data,
+    uint16_t limit)
 {
     config.base_stack = base_stack;
     config.start_code = start_code;
     config.end_code   = end_code;
     config.start_data = start_data;
     config.end_data   = end_data;
+    config.limit      = limit;
 }
 
 void monitor_set_config(struct vm_monitor_config *new_config) {
@@ -87,6 +89,8 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
     bool enable_dots = true;
     bool enable_display = true;
     //for (uint16_t i = config.start_code; i < config.limit + config.start_code; i++) {
+    int newline_counter = 0;
+
     for (uint16_t i = 0; i < USABLE_MEMORY_CHUCKS; i++) {
         // Code segment
         if (i >= config.start_code && i < config.end_code) {
@@ -104,7 +108,7 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
             enable_display = config.show_stack;
 
         // Remaining segment
-        } else if (config.start_code > i || i >= config.base_stack) {
+        } else if (config.start_code > i || i >= config.limit) {
             fprintf(out, OTHER_COLOUR);
             enable_display = config.show_other;
 
@@ -116,17 +120,23 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
         }
 
         if (enable_display) {
+            newline_counter++;
             if (cpu->pc == i) fprintf(out, PC_COLOUR);
             else if (cpu->sp == i) fprintf(out, SP_COLOUR);
             fprintf(out, "0x%04X ", memory->memory[i]);
+            if (newline_counter == 19) {
+                newline_counter = 0;
+                fprintf(out, "\n");
+            }
         } else if (enable_dots) {
-            fprintf(out, " ... ");
+            newline_counter++;
+            fprintf(out, "[ 0x ] ");
             enable_dots = false;
         }
 
-        enable_dots = (i == config.end_code - 1) || (i == config.end_data - 1) || (i == config.base_stack - 1);
+        enable_dots = (i == config.end_code - 1) || (i == config.end_data - 1) || (i == config.base_stack - 1) || (i == config.limit - 1);
     }
 
     fprintf(out, RESET"\n");
-    fprintf(out, PC_COLOUR"pc=0x%04X, " SP_COLOUR"sp=0x%04X, " RESET"R0=0x%04X, R1=0x%04X, R2=0x%04X, R3=0x%04X \n", cpu->pc, cpu->sp, cpu->r[0], cpu->r[1], cpu->r[2], cpu->r[3]);
+    fprintf(out, PC_COLOUR"pc=0x%04X, " SP_COLOUR"sp=0x%04X, " RESET" st=0x%04X, R0=0x%04X, R1=0x%04X, R2=0x%04X, R3=0x%04X \n", cpu->pc, cpu->sp, cpu->stat, cpu->r[0], cpu->r[1], cpu->r[2], cpu->r[3]);
 }

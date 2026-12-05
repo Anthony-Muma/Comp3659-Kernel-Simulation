@@ -2,8 +2,6 @@
 #define ISA_H
 
 #include <stdint.h>
-#include <stdio.h>
-#include <string.h>
 #include "config.h"
 
 enum opcode_type {

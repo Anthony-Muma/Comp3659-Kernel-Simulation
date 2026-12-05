@@ -51,8 +51,8 @@ static int32_t add_offset_to_address_register(uint16_t offset, uint16_t address_
 static void execute_push(void);
 static void execute_push_initialize(uint16_t operand);
 static void execute_pop(uint16_t operand);
-static void execute_branch(uint16_t operand);
 static void execute_trap(uint16_t operand);
+static void execute_branch(uint16_t operand, enum opcode_type bra_code);
 static void execute_load_store(uint16_t offset, uint16_t reg, enum opcode_type ls_code);
 static void execute_immediate_to_register(uint16_t operand, uint16_t reg, enum opcode_type i_r_code);
 static void execute_register_to_register(uint16_t auxilary_bits, enum opcode_type r_r_code);
@@ -110,7 +110,9 @@ void decode_execute_instruction(struct instruction_struct *instr) {
     case OPCODE_LOAD_D_R:   execute_load_store(instr->operands[0], instr->auxiliary, OPCODE_LOAD_D_R); break;
     case OPCODE_STORE_R_S:  execute_load_store(instr->operands[0], instr->auxiliary, OPCODE_STORE_R_S); break;
     case OPCODE_STORE_R_D:  execute_load_store(instr->operands[0], instr->auxiliary, OPCODE_STORE_R_D); break;
-    case OPCODE_BRA:        execute_branch(instr->operands[0]); break;
+    case OPCODE_BRA:        execute_branch(instr->operands[0], OPCODE_BRA); break;
+    case OPCODE_BEQ:        execute_branch(instr->operands[0], OPCODE_BEQ); break;
+    case OPCODE_BNE:        execute_branch(instr->operands[0], OPCODE_BNE); break;
 
     default:                vector_call(VECTOR_INVALID); break;
     }
@@ -192,7 +194,15 @@ static void execute_pop(uint16_t operand) {
     cpu.sp += operand;
 }
 
-static void execute_branch(uint16_t operand) {
+static void execute_trap(uint16_t operand) {
+    if (vector_call((int) operand) < 0)
+        vector_call(VECTOR_FAULT); 
+}
+
+static void execute_branch(uint16_t operand, enum opcode_type bra_code) {
+
+    if (bra_code == OPCODE_BEQ && cpu.stat != 0) return;
+    if (bra_code == OPCODE_BNE && cpu.stat == 0) return;
 
     int32_t new_address = add_offset_to_address_register(operand, cpu.base);
 
@@ -202,11 +212,6 @@ static void execute_branch(uint16_t operand) {
     }
 
     cpu.pc = new_address;
-}
-
-static void execute_trap(uint16_t operand) {
-    if (vector_call((int) operand) < 0)
-        vector_call(VECTOR_FAULT); 
 }
 
 static void execute_load_store(uint16_t offset, uint16_t reg, enum opcode_type ls_code) {
@@ -242,6 +247,7 @@ static void execute_immediate_to_register(uint16_t operand, uint16_t reg, enum o
         fprintf(stderr, "IMMEDIATE_TO_REGISTER opcode invalid\n");
         break;
     }
+    cpu.stat = cpu.r[reg] == 0 ? 0 : 1;
 }
 
 static void execute_register_to_register(uint16_t auxiliary_bits, enum opcode_type r_r_code) {
@@ -259,5 +265,7 @@ static void execute_register_to_register(uint16_t auxiliary_bits, enum opcode_ty
         fprintf(stderr, "REGISTER_TO_REGISTER opcode invalid\n");
         break;
     }
+
+    cpu.stat = cpu.r[dest_reg] == 0 ? 0 : 1;
 }
 

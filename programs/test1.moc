@@ -1,43 +1,18 @@
-; if RACE_FLAG is any other value than 0, there was a race condition
+LOCAL X
+// START
+ADD 1 R1
 
-SHARED COUNTER_1 0
-SHARED COUNTER_2 0
-SHARED RACE_FLAG 0
+SET 10 R0
 
-; Semaphore Initialize
-SHARED SEM
-SET 1 R0
-TRAP __SEM_INIT
-STORE R0 SEM
+// LOOP 
+SUB 1 R0
+BNE LOOP
 
-TRAP __THREAD_CREATE
+SET R1 R2
+SUB 10 R2
 
-// LOOP
+BEQ END
+BRA START
 
-; enter critical section
-
-    LOAD SEM R0
-    TRAP __SEM_WAIT
-
-; main race condition
-
-    LOAD COUNTER_1 R1
-    ADD 1 R1
-    STORE R1 COUNTER_1
-
-    LOAD COUNTER_2 R2
-    ADD 1 R2
-    STORE R2 COUNTER_2
-
-; leave critical section
-
-    LOAD SEM R0
-    TRAP __SEM_WAIT
-
-; race check
-    SET R1 R3
-    SUB R2 R3
-    STORE R3 RACE_FLAG
-
-BRA LOOP
-
+// END
+STORE R0 X

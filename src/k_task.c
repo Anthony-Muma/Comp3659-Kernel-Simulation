@@ -1,4 +1,5 @@
 #include "k_task.h"
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "vm_memory.h"
@@ -6,6 +7,8 @@
 #include "basic_container.h"
 #include "config.h"
 // #include "k_task_manager.h"
+#include "k_dispatcher.h"
+#include "k_scheduler.h"
 struct basic_queue task_queue;
 
 static uint16_t pid_counter = 1;
@@ -77,20 +80,112 @@ struct task_struct *task_create_process(struct program_struct *program) {
 
     task->state = TASK_STATE_NEW;
     task->pid = pid_counter++;
+    task->mm->thread_pid[0] = task->pid;
 
     return task;
 }
+static int find_free_slot (struct mm_struct *mm) {
+    int partition_end = mm->start_code + PROCESS_MEMORY_CHUNK;
 
-struct task_struct *task_create_thread(struct task_struct *task) {}
+    for (int i = 1; i < MAX_THREAD_NAMES; i++) {
+        if (mm->thread_pid[i] == 0) {
+            int slot_sp = partition_end - STACK_SZ * i;
+            int lowest_word = slot_sp - STACK_SZ;
 
+            if (lowest_word < mm-> end_data) {
+                return -1;  // give up since stack would overwrite data
+            }
+            return i; // slot is free and fits
+        }
+    }
+    return -1; // every slot is taken
+}
+
+struct task_struct *task_create_thread(struct task_struct *task) {
+    struct mm_struct *mm = task->mm;
+
+    // find slot
+    int slot = find_free_slot(mm);
+    if (slot < 0) {
+        fprintf(stderr, "No stack space for a new thread \n");
+        return NULL;
+    }
+    // create new task
+    struct task_struct *thread = malloc(sizeof(struct task_struct));
+    if (thread == NULL) {
+        fprintf(stderr, "Failed to allocate memory for thread \n");
+        return NULL;
+    }
+    memset(thread, 0, sizeof(struct task_struct));
+
+    // share parent's memory map
+    thread->mm = mm;
+
+    // copy the parent's CPU state: same pc (just after the TRAP), same registers
+    thread->thread_context = task->thread_context;
+    thread->thread_context.r[0] = 0; // the new thread sees 0
+
+    // give it a fresh, empty stack in its slot
+    uint16_t stack_top = mm->start_code + PROCESS_MEMORY_CHUNK - STACK_SZ * slot;
+    thread->thread_stack_base = stack_top;
+    thread->thread_context.sp = stack_top;
+
+
+    //register thread
+
+    if (queue_push(&task_queue,thread) < 0) {
+        free(thread);
+        return NULL;
+    }
+    thread->state = TASK_STATE_NEW;
+    thread->pid = pid_counter++;
+    mm->thread_pid[slot] = thread->pid;
+    return thread;
+
+}
+void vector_thread_create_handler(void) {
+    // Pause running task to save current registers
+
+    struct task_struct *parent = dispatcher_save_context(&cpu);
+    if (parent == NULL) {
+        return;
+    }
+
+    // create thread and prepare it to run
+    struct task_struct *thread = task_create_thread(parent);
+    if (thread != NULL) {
+        scheduler_add_ready(thread);
+        parent -> thread_context.r[0] = thread->pid;
+    }
+    else {
+        parent->thread_context.r[0] = THREAD_CREATE_FAILED;
+    }
+
+    // resume parent
+    dispatcher_restore_context(parent,&cpu);
+}
 void clear_task_struct(struct task_struct *task) {
     // queue_remove(&active_tasks, task);
-    if (task) {
-        if(task->mm) {
-            free(task->mm);
-        }
-        free(task);
+    if (task == NULL) {
+        return;
     }
+    struct mm_struct *mm = task->mm;
+    if (mm != NULL) {
+        bool still_in_use = false;
+
+        for(int i = 0; i < MAX_THREAD_NAMES; i++) {
+            if(mm->thread_pid[i] == task->pid) {
+                mm->thread_pid[i] = 0; // sign task out
+            }
+            else if (mm->thread_pid[i] != 0) {
+                still_in_use = true; // someone else remains
+            }
+        }
+        if (!still_in_use) {
+            free(mm);
+        }
+    }
+    free(task);
 }
 
 

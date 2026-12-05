@@ -11,13 +11,15 @@
 #define MAX_PROGRAMS 3
 
 
-#define PROCESS_MEMORY_CHUNK 128 
+#define PROCESS_MEMORY_CHUNK 128
+#define STACK_SZ 10 
 #define STACK_MEMORY_MAX 4
 #define USABLE_MEMORY_CHUCKS 384 //4096
 
 #define MAX_COMPILED_WORD_SIZE 256
 #define MAX_SYMBOL_SIZE 16
 #define MAX_SYMBOL_TABLE_SIZE 20
+#define MAX_SEMAPHORES 5
 
 // DONT CHANGE FROM 4
 // bbbb bbbb oooo qqrr, rr and qq is 4 max

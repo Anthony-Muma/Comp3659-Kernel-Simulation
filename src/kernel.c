@@ -3,10 +3,11 @@
 #include "vm_cpu.h"
 #include "vm_memory.h"
 #include "k_manager.h"
+#include "k_task.h"
 #include "k_terminated.h"
 #include "k_dispatcher.h"
-
 #include <stdio.h>
+#include "k_semaphore.h"
 
 /* ---------------------------- VECTOR PROTOTYPES --------------------------- */
 
@@ -30,6 +31,7 @@ void kernel_boot(const char *filenames[]) {
     manager_init();
     terminated_init();
     manager_load(filenames);
+    semaphore_init();
 
     // ... 
     vector_set(VECTOR_EXIT, vector_exit_handler);
@@ -37,7 +39,11 @@ void kernel_boot(const char *filenames[]) {
     vector_set(VECTOR_FAULT, vector_fault_handler);
     vector_set(VECTOR_INVALID, vector_invalid_handler);
     vector_set(VECTOR_TIMER, vector_timer_handler);
-    // vector_set(VECTOR_THREAD_CREATE, vector_thread_create);
+    vector_set(VECTOR_THREAD_CREATE, vector_thread_create_handler);
+
+    vector_set(VECTOR_SEM_INIT, vector_sem_init_handler);
+    vector_set(VECTOR_SEM_WAIT, vector_sem_wait_handler);
+    vector_set(VECTOR_SEM_POST, vector_sem_post_handler);
     // ...
 
 

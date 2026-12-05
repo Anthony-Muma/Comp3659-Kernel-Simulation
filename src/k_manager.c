@@ -4,6 +4,7 @@
 #include "k_dispatcher.h"
 #include "vm_cpu.h"
 #include "assembler.h"
+#include "k_terminated.h"
 
 void manager_init() {
     task_init();
@@ -32,5 +33,9 @@ void manager_swap(struct cpu_struct *cpu) {
 }
 
 void manager_exit() {
-    ///...
+    struct task_struct *t = dispatcher_save_context(&cpu);
+    t->state = TASK_STATE_TERMINATED;
+    terminated_queue_add(t);
+    t = scheduler_get_next();
+    dispatcher_restore_context(t, &cpu);
 }

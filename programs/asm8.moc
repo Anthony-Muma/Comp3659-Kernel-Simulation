@@ -1,0 +1,17 @@
+; compute the subtraction of 2 variables, store value in a result variable
+
+// START
+    LOCAL X 10
+    LOCAL Y 15
+
+    LOAD X R0
+    LOAD Y R1
+
+    POP 2
+
+    SUB R0 R1
+
+    LOCAL RESULT
+    STORE R1 RESULT
+    
+BRA START

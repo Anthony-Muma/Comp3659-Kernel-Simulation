@@ -6,14 +6,26 @@
 #include "basic_container.h"
 
 struct opcode_data {
-    uint16_t type : 8; // uses opcode_type enum, Must BE 8 bits 
-    uint16_t operand_count : 4; // MUST BE 4 bit
-    uint16_t auxiliary_bits : 4; // MUST BE 4 bit
+    // Main body
+
+    // Uses opcode_type enum, Must BE 8 bits 
+    uint16_t type : 8; 
+
+    // MUST BE 4 bit
+    uint16_t operand_count : 4; 
+
+    // MUST BE 4 bit
+    uint16_t auxiliary_bits : 4; 
 };
 
 struct operand_data {
+    
+    // Main body
     uint16_t value;
-    char label[MAX_SYMBOL_SIZE + 1];
+
+    // Meta data
+
+    char symbol[MAX_SYMBOL_SIZE + 1];
     enum operand_type type;
 };
 

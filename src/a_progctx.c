@@ -91,7 +91,7 @@ int operand_set(struct code_block *operand_block, enum operand_type operand_type
 
     if (operand_type != OPERAND_IMMEDIATE) {
         if (symbol_name == NULL) return -3;
-        strncpy(operand_block->data.operand.label, symbol_name, sizeof(operand_block->data.operand.label));
+        strncpy(operand_block->data.operand.symbol, symbol_name, sizeof(operand_block->data.operand.symbol));
     }
         
     operand_block->data.operand.value = value;

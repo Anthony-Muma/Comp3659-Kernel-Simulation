@@ -25,8 +25,8 @@ int main(int argc, const char *argv[]) {
     (void) argv;
 
     // 
-    bare_loader("./programs/test1.moc");
-    //kernel_boot(argv + 1);
+    //bare_loader("./programs/test1.moc");
+    kernel_boot(argv + 1);
     vm_simulator_loop_post();
 
     fprintf(stdout, "Goodbye\n");

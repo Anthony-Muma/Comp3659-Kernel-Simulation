@@ -9,6 +9,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <ctype.h>
 #include <stdio.h>
 
 /* --------------------------------- HELPERS -------------------------------- */
@@ -47,7 +48,7 @@ static int32_t add_offset_to_address_register(uint16_t offset, uint16_t address_
     Note: these use and change the global cpu and memory structs depending on the instructions
 */
 
-static void execute_push();
+static void execute_push(void);
 static void execute_push_initialize(uint16_t operand);
 static void execute_pop(uint16_t operand);
 static void execute_branch(uint16_t operand);
@@ -84,6 +85,7 @@ void decode_execute_instruction(struct instruction_struct *instr) {
     if (instr == NULL)      vector_call(VECTOR_INVALID);
 
     switch (instr->opcode) {
+    case OPCODE_NOP:        break;
     case OPCODE_PUSH:       execute_push(); break;
 
     // Immediate # operand
@@ -116,7 +118,7 @@ void decode_execute_instruction(struct instruction_struct *instr) {
 
 /* ----------------------------- VM DEFINITIONS ----------------------------- */
 
-int vm_run_instruction() {
+int vm_run_instruction(void) {
     display_resources(stdout, &cpu, &memory);
 
     struct instruction_struct instr;
@@ -125,8 +127,8 @@ int vm_run_instruction() {
     fetch_result >= 0 ? display_instruction(stdout, &instr) : display_instruction(stdout, NULL);
 
     fflush(stdout);
-    int c;
-    if (((c = getchar()) == 'e') || (c == EOF))
+    int c = getchar();
+    if ((toupper((unsigned char)c) == 'E') || (c == EOF))
         return -1;
     printf("\n");
 
@@ -149,7 +151,7 @@ int vm_run_instruction() {
    return 0;
 }
 
-void vm_simulator_loop_post() {
+void vm_simulator_loop_post(void) {
     // monitor_post_run(stdout);
 
     uint32_t tick = 0;
@@ -167,7 +169,7 @@ void vm_simulator_loop_post() {
 
 /* --------------------------- HANDLER DEFINITIONS -------------------------- */
 
-static void execute_push() {
+static void execute_push(void) {
     cpu.sp--;
 }
 
@@ -175,7 +177,7 @@ static void execute_push_initialize(uint16_t operand) {
     cpu.sp--;
 
     // TODO: Check MPU
-    int32_t address = add_offset_to_address_register(1, cpu.sp);
+    int32_t address = add_offset_to_address_register(0, cpu.sp);
 
     // Overflow and underflow check
     if (address < 0) {

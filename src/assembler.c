@@ -28,7 +28,7 @@ static void free_all(void) {
 /* ------------------------- ASSEMBLER STATUS TYPES ------------------------- */
 
 enum assembler_status {
-    ASSEMBLER_INVALID_UINT16 = -12,
+    ASSEMBLER_INVALID_UINT16 = -13,
     ASSEMBLER_MALLOC_ERROR,
     ASSEMBLER_NO_SYMBOL_FOUND,
     ASSEMBLER_NAME_TOO_LONG,
@@ -40,6 +40,7 @@ enum assembler_status {
     ASSEMBLER_PROGRAM_TOO_LARGE,
     ASSEMBLER_INVALID_OPCODE,
     ASSEMBLER_INVALID_OPERAND,
+    ASSEMBLER_WARNING_POP,
     ASSEMBLER_OK = 0
 };
 
@@ -57,6 +58,7 @@ static const char *assembler_status_to_string(enum assembler_status type) {
     case ASSEMBLER_PROGRAM_TOO_LARGE:   return "Program too large";
     case ASSEMBLER_INVALID_OPCODE:      return "Invalid opcode";
     case ASSEMBLER_INVALID_OPERAND:     return "Invalid operand";
+    case ASSEMBLER_WARNING_POP:         return "Unmatched pop";
     case ASSEMBLER_OK:                  return "Ok";
     }
     return "UNKNOWN ERROR";
@@ -66,6 +68,7 @@ static const char *assembler_status_to_string(enum assembler_status type) {
 
 static int pass_one(const char *filename);
 static enum assembler_status load_new_block(char * line_buffer);
+static enum assembler_status handle_nop(void);
 static enum assembler_status handle_label(void);
 static enum assembler_status handle_shared(void);
 static enum assembler_status handle_local(void);
@@ -155,8 +158,17 @@ static int pass_one(const char *filename) {
 
     size_t line_number = 0;
     while (fgets(line_buffer, sizeof(line_buffer), source_file) != NULL) {
+        
         line_number++;
         
+        // Check for new line
+        char *newline = strchr(line_buffer, '\n');
+        if (newline == NULL && !feof(source_file)) {
+            int c;
+            while ((c = fgetc(source_file)) != '\n' && c != EOF);
+            continue;
+        }
+
         line_buffer[strcspn(line_buffer, "\r\n")] = '\0';
 
         if (strlen(line_buffer) == 0) continue;
@@ -166,12 +178,17 @@ static int pass_one(const char *filename) {
 
         enum assembler_status status = load_new_block(line_buffer);
 
-        if (status != ASSEMBLER_OK) {
-
+        switch (status) {
+        case ASSEMBLER_OK:
+            break;
+        case ASSEMBLER_WARNING_POP:
+            fprintf(stderr, WARNING_YELLOW"[%s] Pass-1 warning on line %ld: '%s'\n", filename, line_number, old_buffer);
+            fprintf(stderr, "'%s'\n"RESET, assembler_status_to_string(status));
+            break;
+        default:
             fprintf(stderr, ERROR_RED"[%s] Pass-1 error on line %ld: '%s'\n", filename, line_number, old_buffer);
             fprintf(stderr, "'%s'\n"RESET, assembler_status_to_string(status));
             fclose(source_file);
-
             return -1;
         }
     }
@@ -184,6 +201,8 @@ static enum assembler_status load_new_block(char * line_buffer) {
     const char *token = strtok(line_buffer, delims);
     if (token == NULL) return ASSEMBLER_OK;
     if (token[0] == ';') return ASSEMBLER_OK;
+
+    if (strcmp(token, "NOP") == 0) return handle_nop();
 
     if (strcmp(token, "LOCAL") == 0) return handle_local();
     if (strcmp(token, "SHARED") == 0) return handle_shared();
@@ -204,6 +223,14 @@ static enum assembler_status load_new_block(char * line_buffer) {
     if (strcmp(token, "BNE") == 0) return handle_branch(OPCODE_BNE);
 
     return ASSEMBLER_INVALID_INSTRUCTION;
+}
+
+static enum assembler_status handle_nop(void) {
+    // create opcode
+    struct code_block *opcode_block = code_block_create(CODE_BLOCK_OPCODE, &program_context);
+    if (opcode_set(opcode_block, OPCODE_NOP, 0, 0) < 0) return ASSEMBLER_MALLOC_ERROR;
+
+    return ASSEMBLER_OK;
 }
 
 static enum assembler_status handle_label(void) {
@@ -278,6 +305,8 @@ static enum assembler_status handle_local(void) {
 
 static enum assembler_status handle_pop(void) {
 
+    enum assembler_status status = ASSEMBLER_OK;
+
     // immediate [Optional] - initial value
     const char *init = strtok(NULL, delims);
     uint16_t value = 1;
@@ -286,8 +315,12 @@ static enum assembler_status handle_pop(void) {
     // remove local Symbol
     for (uint16_t i = 0; i < value; i++) {
         struct symbol_struct *symbol = symbol_pop(SYMBOL_LOCAL, &symbol_table);
-        if (symbol) free(symbol);
-        else fprintf(stderr, WARNING_YELLOW"Warning: POP has no matching PUSH\n"RESET);
+        if (symbol)
+            free(symbol); 
+        else {
+            status = ASSEMBLER_WARNING_POP;
+            break;
+        }
     }
 
     // create opcode block, POP, or POP_I
@@ -302,7 +335,7 @@ static enum assembler_status handle_pop(void) {
             return ASSEMBLER_MALLOC_ERROR;
     }
 
-    return ASSEMBLER_OK;
+    return status;
 }
 
 static enum assembler_status handle_store(void) {
@@ -480,8 +513,8 @@ static enum assembler_status handle_branch(enum opcode_type branch_opcode) {
     const char *label_name = strtok(NULL, delims);
     if (!label_name) return ASSEMBLER_MISSING_OPERAND;
 
-    struct symbol_struct *label = symbol_match(label_name, SYMBOL_LABEL, &symbol_table);
-    if (!label) return ASSEMBLER_NO_SYMBOL_FOUND;
+    // struct symbol_struct *label = symbol_match(label_name, SYMBOL_LABEL, &symbol_table);
+    // if (!label) return ASSEMBLER_NO_SYMBOL_FOUND;
 
     // create branch opcode
     struct code_block *opcode_block = code_block_create(CODE_BLOCK_OPCODE, &program_context);
@@ -489,26 +522,56 @@ static enum assembler_status handle_branch(enum opcode_type branch_opcode) {
 
     // create operand
     struct code_block *operand_block = code_block_create(CODE_BLOCK_OPERAND, &program_context);
-    if (operand_set(operand_block, OPERAND_LABEL, label->value, label->name) < 0) return ASSEMBLER_MALLOC_ERROR;
+    if (operand_set(operand_block, OPERAND_LABEL, 0, label_name) < 0) return ASSEMBLER_MALLOC_ERROR;
 
     return ASSEMBLER_OK;
 }
 
 /* --------------------------- PASS-2 DEFINITIONS --------------------------- */
 
+static int pass_two(const char *filename, struct program_struct *program) {
+
+    uint16_t code_size_total = program_context.code_queue.count;
+    uint16_t data_size_total = program_context.data_queue.count;
+
+    program->header.code_segment_size = code_size_total;
+    program->header.data_segment_size = data_size_total;
+
+    enum assembler_status status;
+    status = assemble_code_blocks(program);
+
+    if (status != ASSEMBLER_OK) {
+
+        fprintf(stderr, ERROR_RED"[%s] Pass-2 code block error on binary block %d:\n", filename, (int) program->count + 1);
+        fprintf(stderr, "'%s'\n"RESET, assembler_status_to_string(status));
+
+        return -1;
+    }
+
+    status = assemble_data_blocks(program);
+    if (status != ASSEMBLER_OK) {
+
+        fprintf(stderr, ERROR_RED"[%s] Pass-2 data block error on binary block %d:\n", filename, (int) program->count + 1);
+        fprintf(stderr, "'%s'\n"RESET, assembler_status_to_string(status));
+
+        return -1;
+    }
+
+    return 0;
+}
+
 static enum assembler_status assemble_code_blocks(struct program_struct *program) {
     struct code_block *code_block;
-    uint16_t binary;
 
-    while ((code_block = code_block_dequeue(&program_context)) != NULL) {
-        binary = 0x0000;
+    while ((code_block = code_block_dequeue(&program_context))) {
+        uint16_t binary = 0x0000;
 
         if (program->count >= MAX_COMPILED_WORD_SIZE) {
             free(code_block);
             return ASSEMBLER_PROGRAM_TOO_LARGE;
         }
 
-        
+        // Opcode
         if (code_block->type == CODE_BLOCK_OPCODE) {
 
             if (code_block->data.opcode.type == OPCODE_INVALID) {
@@ -540,7 +603,7 @@ static enum assembler_status assemble_code_blocks(struct program_struct *program
                     break;
 
                 case OPERAND_LABEL: {
-                    struct symbol_struct *symbol = symbol_match(code_block->data.operand.label, SYMBOL_LABEL, &symbol_table);
+                    struct symbol_struct *symbol = symbol_match(code_block->data.operand.symbol, SYMBOL_LABEL, &symbol_table);
                     if (symbol == NULL) {
                         free(code_block);
                         return ASSEMBLER_NO_SYMBOL_FOUND;
@@ -578,31 +641,3 @@ static enum assembler_status assemble_data_blocks(struct program_struct *program
     return ASSEMBLER_OK;
 }
 
-static int pass_two(const char *filename, struct program_struct *program) {
-
-    uint16_t code_size_total = program_context.code_queue.count;
-    uint16_t data_size_total = program_context.data_queue.count;
-
-    program->header.code_segment_size = code_size_total;
-    program->header.data_segment_size = data_size_total;
-
-    enum assembler_status status;
-    status = assemble_code_blocks(program);
-
-    if (status != ASSEMBLER_OK) {
-
-        fprintf(stderr, ERROR_RED"[%s] Pass-2 code block error on binary block %d:\n", filename, (int) program->count + 1);
-        fprintf(stderr, "'%s'\n"RESET, assembler_status_to_string(status));
-        return -1;
-    }
-
-    status = assemble_data_blocks(program);
-    if (status != ASSEMBLER_OK) {
-
-        fprintf(stderr, ERROR_RED"[%s] Pass-2 data block error on binary block %d:\n", filename, (int) program->count + 1);
-        fprintf(stderr, "'%s'\n"RESET, assembler_status_to_string(status));
-        return -1;
-    }
-
-    return 0;
-}

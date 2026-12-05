@@ -1,10 +1,11 @@
-#include <stdio.h>
-
 #include "vm_monitor.h"
 #include "vm_memory.h"
 #include "vm_cpu.h"
+
 #include "config.h"
 #include "isa.h"
+
+#include <stdio.h>
 
 static struct vm_monitor_config config = {
     .start_code = 0,
@@ -17,7 +18,7 @@ static struct vm_monitor_config config = {
     .show_data = true,
     .show_remaining = true,
     .show_stack = true,
-    .show_other = true
+    .show_other = false
 };
 
 // to be used by the kernel to set context
@@ -49,8 +50,17 @@ void display_instruction(FILE *out, struct instruction_struct *instr) {
     } else {
         fprintf(out, "%-*s", 10, opcode_to_string((enum opcode_type) instr->opcode));
 
-        if (instr->opcode == OPCODE_LOAD_D_R || instr->opcode == OPCODE_LOAD_S_R) {
+        if (instr->opcode == OPCODE_LOAD_D_R || 
+            instr->opcode == OPCODE_LOAD_S_R
+        ) {
             fprintf(out, "[ %s ] ", aux_reg_to_string(AUX_REGISTER_MAIN(instr->auxiliary)));
+        }
+
+        if (instr->opcode == OPCODE_ADD_R_R ||
+            instr->opcode == OPCODE_SUB_R_R ||
+            instr->opcode == OPCODE_SET_R_R
+        ) {
+            fprintf(out, "[ %s ] ", aux_reg_to_string(AUX_REGISTER_SECONDARY(instr->auxiliary)));
         }
 
         for (int i = 0; i < instr->operand_count; i++)
@@ -60,7 +70,10 @@ void display_instruction(FILE *out, struct instruction_struct *instr) {
             instr->opcode == OPCODE_STORE_R_S ||
             instr->opcode == OPCODE_ADD_I_R ||
             instr->opcode == OPCODE_SUB_I_R ||
-            instr->opcode == OPCODE_SET_I_R
+            instr->opcode == OPCODE_SET_I_R ||
+            instr->opcode == OPCODE_ADD_R_R ||
+            instr->opcode == OPCODE_SUB_R_R ||
+            instr->opcode == OPCODE_SET_R_R
         ) {
             fprintf(out, "[ %s ] ", aux_reg_to_string(AUX_REGISTER_MAIN(instr->auxiliary)));
         }
@@ -70,7 +83,6 @@ void display_instruction(FILE *out, struct instruction_struct *instr) {
 
 
 void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *memory) {
-    fprintf(out, PC_COLOUR"pc=0x%04X, " SP_COLOUR"sp=0x%04X, " RESET"R0=0x%04X, R1=0x%04X, R2=0x%04X, R3=0x%04X \n", cpu->pc, cpu->sp, cpu->r[0], cpu->r[1], cpu->r[2], cpu->r[3]);
 
     bool enable_dots = true;
     bool enable_display = true;
@@ -116,5 +128,5 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
     }
 
     fprintf(out, RESET"\n");
-
+    fprintf(out, PC_COLOUR"pc=0x%04X, " SP_COLOUR"sp=0x%04X, " RESET"R0=0x%04X, R1=0x%04X, R2=0x%04X, R3=0x%04X \n", cpu->pc, cpu->sp, cpu->r[0], cpu->r[1], cpu->r[2], cpu->r[3]);
 }

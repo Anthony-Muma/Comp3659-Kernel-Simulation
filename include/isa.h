@@ -18,6 +18,12 @@ enum opcode_type {
 
     OPCODE_TRAP,
 
+    OPCODE_LOAD_S_R,
+    OPCODE_LOAD_D_R,
+
+    OPCODE_STORE_R_S,
+    OPCODE_STORE_R_D,
+
     OPCODE_ADD_I_R,
     OPCODE_ADD_R_R,
 
@@ -26,12 +32,6 @@ enum opcode_type {
 
     OPCODE_SET_I_R,
     OPCODE_SET_R_R,
-
-    OPCODE_LOAD_S_R,
-    OPCODE_LOAD_D_R,
-
-    OPCODE_STORE_R_S,
-    OPCODE_STORE_R_D,
 
     OPCODE_BRA,
     OPCODE_BEQ,

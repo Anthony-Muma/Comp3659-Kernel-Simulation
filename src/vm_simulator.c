@@ -1,16 +1,16 @@
-#include <stdint.h>
-#include <stdbool.h>
-#include <stdio.h>
+#include "vm_simulator.h"
+#include "vm_cpu.h"
+#include "vm_memory.h"
+#include "vm_monitor.h"
+#include "vector_table.h"
 
 #include "config.h"
 #include "isa.h"
 
-#include "vm_cpu.h"
-#include "vm_memory.h"
-#include "vm_monitor.h"
-#include "vm_simulator.h"
-
-#include "vector_table.h"
+#include <stdint.h>
+#include <stdbool.h>
+#include <ctype.h>
+#include <stdio.h>
 
 /* --------------------------------- HELPERS -------------------------------- */
 /**
@@ -48,14 +48,14 @@ static int32_t add_offset_to_address_register(uint16_t offset, uint16_t address_
     Note: these use and change the global cpu and memory structs depending on the instructions
 */
 
-static void execute_push();
+static void execute_push(void);
 static void execute_push_initialize(uint16_t operand);
 static void execute_pop(uint16_t operand);
 static void execute_branch(uint16_t operand);
 static void execute_trap(uint16_t operand);
 static void execute_load_store(uint16_t offset, uint16_t reg, enum opcode_type ls_code);
 static void execute_immediate_to_register(uint16_t operand, uint16_t reg, enum opcode_type i_r_code);
-//static void execute_register_to_register(uint16_t additional_bits, enum opcode_type r_r_code);
+static void execute_register_to_register(uint16_t auxilary_bits, enum opcode_type r_r_code);
 
 /* ------------------------- FETCH, DECODE, EXECUTE ------------------------- */
 
@@ -85,6 +85,7 @@ void decode_execute_instruction(struct instruction_struct *instr) {
     if (instr == NULL)      vector_call(VECTOR_INVALID);
 
     switch (instr->opcode) {
+    case OPCODE_NOP:        break;
     case OPCODE_PUSH:       execute_push(); break;
 
     // Immediate # operand
@@ -100,6 +101,10 @@ void decode_execute_instruction(struct instruction_struct *instr) {
     case OPCODE_SUB_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_SUB_I_R); break;
     case OPCODE_SET_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_SET_I_R); break;
 
+    case OPCODE_ADD_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_ADD_R_R); break;
+    case OPCODE_SUB_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_SUB_R_R); break;
+    case OPCODE_SET_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_SET_R_R); break;
+
     // Offset # operand
     case OPCODE_LOAD_S_R:   execute_load_store(instr->operands[0], instr->auxiliary, OPCODE_LOAD_S_R); break;
     case OPCODE_LOAD_D_R:   execute_load_store(instr->operands[0], instr->auxiliary, OPCODE_LOAD_D_R); break;
@@ -113,7 +118,7 @@ void decode_execute_instruction(struct instruction_struct *instr) {
 
 /* ----------------------------- VM DEFINITIONS ----------------------------- */
 
-int vm_run_instruction() {
+int vm_run_instruction(void) {
     display_resources(stdout, &cpu, &memory);
 
     struct instruction_struct instr;
@@ -121,9 +126,11 @@ int vm_run_instruction() {
 
     fetch_result >= 0 ? display_instruction(stdout, &instr) : display_instruction(stdout, NULL);
 
-    int c;
-    if (((c = getchar()) == 'e') || (c == EOF))
-        return -1; // Halt
+    fflush(stdout);
+    int c = getchar();
+    if ((toupper((unsigned char)c) == 'E') || (c == EOF))
+        return -1;
+    printf("\n");
 
     // Fetch failed
     if (fetch_result < 0) {
@@ -144,14 +151,14 @@ int vm_run_instruction() {
    return 0;
 }
 
-void vm_simulator_loop_post() {
+void vm_simulator_loop_post(void) {
     // monitor_post_run(stdout);
 
     uint32_t tick = 0;
     while (vm_run_instruction() >= 0) {
         tick++;
 
-        if (tick == 3) {
+        if (tick == 5) {
             vector_call(VECTOR_TIMER);
             tick = 0;
         }
@@ -162,7 +169,7 @@ void vm_simulator_loop_post() {
 
 /* --------------------------- HANDLER DEFINITIONS -------------------------- */
 
-static void execute_push() {
+static void execute_push(void) {
     cpu.sp--;
 }
 
@@ -170,6 +177,13 @@ static void execute_push_initialize(uint16_t operand) {
     cpu.sp--;
 
     // TODO: Check MPU
+    int32_t address = add_offset_to_address_register(0, cpu.sp);
+
+    // Overflow and underflow check
+    if (address < 0) {
+        vector_call(VECTOR_FAULT);
+        return;
+    }
 
     memory.memory[cpu.sp] = operand;
 }
@@ -230,13 +244,12 @@ static void execute_immediate_to_register(uint16_t operand, uint16_t reg, enum o
     }
 }
 
-/*
-static void execute_register_to_register(uint16_t additional_bits, enum opcode_type r_r_code) {
+static void execute_register_to_register(uint16_t auxiliary_bits, enum opcode_type r_r_code) {
 
     // 0x  _ _ 0 [qqrr]
 
-    uint16_t src_reg = additional_bits >> 2;
-    uint16_t dest_reg = additional_bits & 0x03;
+    uint16_t src_reg = auxiliary_bits >> 2;
+    uint16_t dest_reg = auxiliary_bits & 0x03;
 
     switch (r_r_code) {
     case OPCODE_ADD_R_R: cpu.r[dest_reg] += cpu.r[src_reg]; break;
@@ -247,4 +260,4 @@ static void execute_register_to_register(uint16_t additional_bits, enum opcode_t
         break;
     }
 }
-*/
+

@@ -6,8 +6,8 @@
 
 #include "basic_container.h"
 #include "isa.h"
-#include "a_symbol_table.h"
-#include "a_program_context.h"
+#include "a_symtab.h"
+#include "a_progctx.h"
 
 /* ---------- enum -> string helpers ---------- */
 

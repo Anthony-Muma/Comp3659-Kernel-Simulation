@@ -19,9 +19,9 @@
 #define MAX_SYMBOL_SIZE 16
 #define MAX_SYMBOL_TABLE_SIZE 20
 
-// DONT CHANGE FROM 3
-// bbbb bbbb oooo qqrr, rr and qq is 3 max
-#define GENERAL_REGISTERS 3
+// DONT CHANGE FROM 4
+// bbbb bbbb oooo qqrr, rr and qq is 4 max
+#define GENERAL_REGISTERS 4
 
 // DONT CHANGE FROM 15
 // bbbb bbbb oooo aaaa, qqrr is 15 max
@@ -50,4 +50,8 @@
 #define STACK_HIGHLIGHT  "\033[1;95m" 
 
 #define OTHER_COLOUR "\033[1;90m"
+
+#define ERROR_RED "\033[1;31m"
+#define WARNING_YELLOW "\033[1;33m"
+
 #endif

@@ -3,6 +3,7 @@
 // R0 value the parent gets when thread creation fails
 #define THREAD_CREATE_FAILED 0xFFFF
 #include <stdint.h>
+#include <stdio.h>
 #include "config.h"
 #include "vm_cpu.h"
 #include "isa.h"

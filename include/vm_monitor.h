@@ -26,7 +26,8 @@ void monitor_set_reference_points(
     uint16_t start_code,
     uint16_t end_code,
     uint16_t start_data,
-    uint16_t end_data);
+    uint16_t end_data,
+    uint16_t limit);
 
 // uses CPU and memory global vars
 // uses reference point from internal struct set by the kernel

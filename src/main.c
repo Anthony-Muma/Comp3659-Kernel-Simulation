@@ -16,7 +16,7 @@ static void bare_loader(const char *filename) {
 
     cpu.sp = USABLE_MEMORY_CHUCKS;
 
-    monitor_set_reference_points(USABLE_MEMORY_CHUCKS, 0, program.header.code_segment_size, program.header.code_segment_size, program.header.code_segment_size + program.header.data_segment_size);
+    monitor_set_reference_points(USABLE_MEMORY_CHUCKS, 0, program.header.code_segment_size, program.header.code_segment_size, program.header.code_segment_size + program.header.data_segment_size, USABLE_MEMORY_CHUCKS);
 }
 
 int main(int argc, const char *argv[]) {

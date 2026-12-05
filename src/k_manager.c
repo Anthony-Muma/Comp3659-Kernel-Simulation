@@ -22,9 +22,6 @@ void manager_load(const char *filenames[]) {
 }
 
 void manager_swap(struct cpu_struct *cpu) {
-    fprintf(stdout, "--------------------------------------------------\n");
-    fprintf(stdout, "-----------------------SWAP-----------------------\n");
-    fprintf(stdout, "--------------------------------------------------\n");
     struct task_struct *t;
     t = dispatcher_save_context(cpu);
     scheduler_add_ready(t);

@@ -32,7 +32,7 @@ TRAP __THREAD_CREATE
 ; leave critical section
 
     LOAD SEM R0
-    TRAP __SEM_WAIT
+    TRAP __SEM_POST
 
 ; race check
     SET R1 R3

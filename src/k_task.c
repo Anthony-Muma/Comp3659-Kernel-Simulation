@@ -2,10 +2,12 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "vm_memory.h"
 #include "isa.h"
 #include "basic_container.h"
 #include "config.h"
+
 // #include "k_task_manager.h"
 #include "k_dispatcher.h"
 #include "k_scheduler.h"
@@ -40,6 +42,7 @@ int load_program_into_memory(struct program_struct *program, struct task_struct 
     task->thread_context.pc = memory_start;
     task->thread_context.base = memory_start;
     task->thread_context.sp = memory_start + PROCESS_MEMORY_CHUNK; // Set stack pointer to the top of process memory chunk
+    task->thread_context.limit = memory_start + PROCESS_MEMORY_CHUNK;
     task->thread_stack_base = memory_start + PROCESS_MEMORY_CHUNK;
 
     task->mm->start_code = memory_start;

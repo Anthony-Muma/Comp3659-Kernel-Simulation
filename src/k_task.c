@@ -110,12 +110,6 @@ struct task_struct *task_create_thread(struct task_struct *task) {
         fprintf(stderr, "No stack space for a new thread \n");
         return NULL;
     }
-    // r0 contains entry point
-    uint16_t entry = task->thread_context.r[0];
-    if (entry >= mm->end_code - mm->start_code) {
-        fprintf(stderr,"Invalid entry point \n");
-        return NULL;
-    }
     // create new task
     struct task_struct *thread = malloc(sizeof(struct task_struct));
     if (thread == NULL) {
@@ -125,15 +119,17 @@ struct task_struct *task_create_thread(struct task_struct *task) {
     memset(thread, 0, sizeof(struct task_struct));
 
     // share parent's memory map
-    thread-> mm = mm;
+    thread->mm = mm;
 
-    // set up thread's stack and cpu
-    uint16_t stack_top = mm->start_code + PROCESS_MEMORY_CHUNK - STACK_SZ *slot;
+    // copy the parent's CPU state: same pc (just after the TRAP), same registers
+    thread->thread_context = task->thread_context;
+    thread->thread_context.r[0] = 0; // the new thread sees 0
+
+    // give it a fresh, empty stack in its slot
+    uint16_t stack_top = mm->start_code + PROCESS_MEMORY_CHUNK - STACK_SZ * slot;
     thread->thread_stack_base = stack_top;
     thread->thread_context.sp = stack_top;
-    thread->thread_context.pc = mm->start_code + entry;
-    thread->thread_context.base = task-> thread_context.base;
-    thread-> thread_context.limit = task->thread_context.limit;
+
 
     //register thread
 
@@ -162,7 +158,7 @@ void vector_thread_create_handler(void) {
         parent -> thread_context.r[0] = thread->pid;
     }
     else {
-        parent ->thread_context.r[0] = 0;
+        parent->thread_context.r[0] = THREAD_CREATE_FAILED;
     }
 
     // resume parent

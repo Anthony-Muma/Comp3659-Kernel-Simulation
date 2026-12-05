@@ -8,9 +8,12 @@
 #include "k_dispatcher.h"
 #include "k_scheduler.h"
 #include "vm_cpu.h"
+#include "vm_memory.h"
 #include "config.h"
 
 #define CODE_SIZE 10
+#define PARENT_PC 6     // where the parent is when it traps
+#define PARENT_USED 2   // words on the parent's stack
 
 static int passed = 0;
 static int failed = 0;
@@ -35,14 +38,23 @@ static void print_thread(const char *name, const struct task_struct *t) {
            (unsigned) t->thread_context.sp, (unsigned) t->thread_context.base);
 }
 
+// Puts the parent part-way through its program, with PARENT_USED words on its stack
+// (the new thread must not inherit them)
+static void setup_parent(struct task_struct *parent) {
+    uint16_t top = parent->thread_stack_base;
+    parent->thread_context.pc = parent->mm->start_code + PARENT_PC;
+    parent->thread_context.sp = top - PARENT_USED;
+    parent->thread_context.r[0] = 99;
+    parent->thread_context.r[1] = 7;
+    memory.memory[top - 1] = 0xAAAA;
+    memory.memory[top - 2] = 0xBBBB;
+}
+
 static void test_create_threads(struct task_struct *parent) {
     printf("\n--- Creating threads ---\n");
 
-    uint16_t start = parent->mm->start_code;
-    uint16_t top = start + PROCESS_MEMORY_CHUNK;
-
-    parent->thread_context.r[0] = 4; // entry point
-    parent->thread_context.r[1] = 7; // should not be inherited
+    uint16_t top = parent->mm->start_code + PROCESS_MEMORY_CHUNK;
+    setup_parent(parent);
 
     struct task_struct *threads[MAX_THREAD_NAMES] = {0};
 
@@ -55,19 +67,22 @@ static void test_create_threads(struct task_struct *parent) {
         if (t == NULL) return;
         print_thread("thread", t);
 
+        uint16_t slot_top = top - STACK_SZ * slot;
         check(t->mm == parent->mm, "shares the parent's mm");
-        check(t->thread_context.sp == top - STACK_SZ * slot, "sp is at the top of its slot");
-        check(t->thread_stack_base == t->thread_context.sp, "stack base matches sp");
-        check(t->thread_context.pc == start + 4, "pc is code start + entry");
+        check(t->thread_stack_base == slot_top, "stack base is the top of its slot");
+        check(t->thread_context.sp == slot_top, "stack starts empty (sp at top of slot)");
+        check(t->thread_context.pc == parent->thread_context.pc, "pc is the parent's pc (after the TRAP)");
+        check(t->thread_context.r[0] == 0, "new thread's R0 is 0");
+        check(t->thread_context.r[1] == 7, "other registers are copied");
         check(t->thread_context.base == parent->thread_context.base, "base is copied");
-        check(t->thread_context.r[0] == 0 && t->thread_context.r[1] == 0, "registers start at zero");
         check(t->state == TASK_STATE_NEW, "state is NEW");
         check(t->pid != parent->pid, "pid differs from parent");
         check(parent->mm->thread_pid[slot] == t->pid, "pid is recorded in its slot");
     }
 
     printf("\n--- Limits ---\n");
-    check(parent->thread_context.r[0] == 4 && parent->thread_context.r[1] == 7, "parent registers are unchanged");
+    check(parent->thread_context.r[0] == 99 && parent->thread_context.r[1] == 7, "parent registers are unchanged");
+    check(parent->thread_context.sp == top - PARENT_USED, "parent sp is unchanged");
     check(task_create_thread(parent) == NULL, "refused when all slots are taken");
 
     // Free slot 2 by hand, as thread exit will later
@@ -75,37 +90,25 @@ static void test_create_threads(struct task_struct *parent) {
     struct task_struct *reused = task_create_thread(threads[1]);
     check(reused != NULL, "a thread can create a thread");
     if (reused == NULL) return;
-    check(reused->thread_context.sp == top - STACK_SZ * 2, "freed slot is reused");
-}
-
-static void test_bad_entry(struct task_struct *parent) {
-    printf("\n--- Entry point ---\n");
-
-    parent->thread_context.r[0] = CODE_SIZE;
-    check(task_create_thread(parent) == NULL, "refused just past the end of code");
-
-    parent->thread_context.r[0] = CODE_SIZE - 1;
-    check(task_create_thread(parent) != NULL, "accepted on the last code word");
+    check(reused->thread_stack_base == top - STACK_SZ * 2, "freed slot is reused");
+    check(reused->thread_context.sp == top - STACK_SZ * 2, "reused slot starts empty");
 }
 
 static void test_stack_fit(struct task_struct *exact, struct task_struct *too_big) {
     printf("\n--- Stack fit ---\n");
 
-    exact->thread_context.r[0] = 0;
     check(task_create_thread(exact) != NULL, "accepted when the stack ends exactly at end of data");
     check(task_create_thread(exact) == NULL, "refused when the next stack would overwrite data");
 
-    too_big->thread_context.r[0] = 0;
     check(task_create_thread(too_big) == NULL, "refused when data is one word too large");
 }
 
 static void test_handler(struct task_struct *parent) {
     printf("\n--- Trap handler ---\n");
 
-    // Free two slots by hand, and make the parent the running task
+    // Free one slot by hand, and make the parent the running task
     parent->mm->thread_pid[3] = 0;
-    parent->mm->thread_pid[4] = 0;
-    parent->thread_context.r[0] = 4; // entry point
+    setup_parent(parent);
     dispatcher_restore_context(parent, &cpu);
 
     uint16_t pc = cpu.pc;
@@ -118,14 +121,14 @@ static void test_handler(struct task_struct *parent) {
     print_thread("thread", t);
 
     check(cpu.r[0] == t->pid, "parent's R0 holds the new pid");
-    check(t->thread_context.pc == parent->mm->start_code + 4, "thread starts at the entry point");
+    check(t->thread_context.r[0] == 0, "new thread's R0 is 0");
+    check(t->thread_context.pc == pc, "new thread continues after the TRAP");
     check(t->state == TASK_STATE_READY, "thread state is READY");
     check(cpu.pc == pc && cpu.sp == sp, "parent continues where it was");
 
-    // A slot is still free, so the entry point is the only reason to refuse
-    cpu.r[0] = CODE_SIZE;
+    // Every slot is now taken
     vector_thread_create_handler();
-    check(cpu.r[0] == 0, "parent's R0 is 0 when creation fails");
+    check(cpu.r[0] == THREAD_CREATE_FAILED, "parent's R0 is THREAD_CREATE_FAILED when creation fails");
     check(scheduler_get_next() == NULL, "nothing is scheduled when creation fails");
 }
 
@@ -147,10 +150,6 @@ int main(void) {
     }
 
     test_create_threads(normal);
-
-    // Free a slot so the entry point is the only reason to refuse
-    normal->mm->thread_pid[1] = 0;
-    test_bad_entry(normal);
 
     test_stack_fit(exact, too_big);
 

@@ -1,6 +1,7 @@
 #ifndef K_TASK_H
 #define K_TASK_H
-
+// R0 value the parent gets when thread creation fails
+#define THREAD_CREATE_FAILED 0xFFFF
 #include <stdint.h>
 #include "config.h"
 #include "vm_cpu.h"

@@ -24,4 +24,8 @@ int terminated_blocking_queue_add(struct task_struct *t, uint16_t pid);
 int terminated_queue_add(struct task_struct *t);
 struct task_struct *terminated_collect_pid(uint16_t pid);
 
+void test_terminated_queue_add(struct task_struct *task);
+void test_terminated_blocking_queue_add(struct task_struct *task, uint16_t pid);
+void test_terminated_collect_pid(struct task_struct *task, uint16_t pid);
+
 #endif

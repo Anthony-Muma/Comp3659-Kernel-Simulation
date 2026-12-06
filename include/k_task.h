@@ -49,7 +49,7 @@ void task_init();
 
 // Tests
 void test_clear_task_struct();
-void test_load_program_into_memory();
 void print_task_struct(const struct task_struct *task, FILE *out);
-
+void test_load_program_into_memory(struct program_struct program);
+int task_is_equal(struct task_struct *task1, struct task_struct *task2);
 #endif

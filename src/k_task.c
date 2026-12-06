@@ -7,10 +7,10 @@
 #include "isa.h"
 #include "basic_container.h"
 #include "config.h"
-
-// #include "k_task_manager.h"
+#include "k_manager.h"
 #include "k_dispatcher.h"
 #include "k_scheduler.h"
+
 struct basic_queue task_queue;
 
 static uint16_t pid_counter = 1;
@@ -196,81 +196,87 @@ void task_init() {
     queue_init(&task_queue);
 }
 
+int task_is_equal(struct task_struct *task1, struct task_struct *task2) {
+    if ((task1->pid == task2->pid) && (task1->mm == task2->mm) && (task1->thread_context.pc == task2->thread_context.pc) && (task1->thread_context.sp == task2->thread_context.sp) && (task1->thread_stack_base == task2->thread_stack_base)) {
+        return 1;
+    }
+    return 0;
+}
 
-
-
-// void test_clear_task_struct(){
-//     struct task_struct *task = malloc(sizeof(struct task_struct));
-//     task->mm = malloc(sizeof(struct mm_struct));
-//     clear_task_struct(task);
-//     if (task->mm != NULL) {
-//         printf("Test failed: mm_struct not freed\n");
-//     } else {
-//         printf("Test passed: mm_struct freed\n");
-//     }
-//     if (task != NULL) {
-//         printf("Test failed: task_struct not freed\n");
-//     } else {
-//         printf("Test passed: task_struct freed\n");
-//     }
-// }
-// void test_load_program_into_memory(){
-//     // Create a dummy program
-//     struct program_struct program;
-//     program.header.code_segment_size = 2;
-//     program.header.data_segment_size = 2;
-//     program.count = 4;
-//     program.file[0] = 0x1234;
-//     program.file[1] = 0x5678;
-//     program.file[2] = 0x9ABC;
-//     program.file[3] = 0xDEF0;
-//     // Create a dummy task
-//     struct task_struct *task = malloc(sizeof(struct task_struct));
-//     task->mm = malloc(sizeof(struct mm_struct));
-//     load_program_into_memory(&program, task);
-
-//     // store static index value because load_program_into_memory increments its own static index variable
-//     static uint16_t old_index = 0;
-//     // Check if the program was loaded correctly
-//     if (memory.memory[(PROCESS_MEMORY_CHUNK * old_index)] != 0x1234 || memory.memory[(PROCESS_MEMORY_CHUNK * old_index) + 1] != 0x5678 || memory.memory[(PROCESS_MEMORY_CHUNK * old_index) + 2] != 0x9ABC || memory.memory[(PROCESS_MEMORY_CHUNK * old_index) + 3] != 0xDEF0) {
-//         printf("Test failed: program not loaded correctly into memory\n");
-//     } else {
-//         printf("Test passed: program loaded correctly into memory\n");
-//     }
-//     // Check if the task's thread context was set correctly
-//     if (task->thread_context.pc != (PROCESS_MEMORY_CHUNK * old_index) || task->thread_context.sp != (PROCESS_MEMORY_CHUNK * old_index) + PROCESS_MEMORY_CHUNK) {
-//         printf("Test failed: task's thread context not set correctly\n");
-//     } else {
-//         printf("Test passed: task's thread context set correctly\n");
-//     }
-//     old_index++;
-// }
-// void print_task_struct(const struct task_struct *task, FILE *out){
-//     // Print the task's PID and state
-//     fprintf(out, "Task PID: %u\n", task->pid);
-//     fprintf(out, "Task State: %u\n", task->state);
-//     // Print the task's memory management information
-//     fprintf(out, "Task Memory Management:\n");
-//     fprintf(out, "  Start Code: %u\n", task->mm->start_code);
-//     fprintf(out, "  End Code: %u\n", task->mm->end_code);    fprintf(out, "  Start Data: %u\n", task->mm->start_data);
-//     fprintf(out, "  End Data: %u\n", task->mm->end_data);
-//     // Print the task's thread context
-//     fprintf(out, "Task Thread Context:\n");
-//     fprintf(out, "  PC: %u\n", task->thread_context.pc);
-//     fprintf(out, "  SP: %u\n", task->thread_context.sp);
-//     fprintf(out, "  Registers: ");
-//     for (int i = 0; i < GENERAL_REGISTERS; i++) {
-//         fprintf(out, "%u ", task->thread_context.r[i]);
-//     }
-//     fprintf(out, "\n");
-//     fprintf(out, "  Status Register: %u\n", task->thread_context.stat);
-//     fprintf(out, "  Base: %u\n", task->thread_context.base);
-//     fprintf(out, "  Limit: %u\n", task->thread_context.limit);
-//     // Print the task's thread stack base
-//     fprintf(out, "Task Thread Stack Base: %u\n", task->thread_stack_base);
+/*
+void test_clear_task_struct(){
+    struct task_struct *task = malloc(sizeof(struct task_struct));
+    task->mm = malloc(sizeof(struct mm_struct));
+    clear_task_struct(task);
+    if (task->mm != NULL) {
+        printf("Test failed: mm_struct not freed\n");
+    } else {
+        printf("Test passed: mm_struct freed\n");
+    }
+    if (task != NULL) {
+        printf("Test failed: task_struct not freed\n");
+    } else {
+        printf("Test passed: task_struct freed\n");
+    }
+}*/
+void test_load_program_into_memory(struct program_struct program){
     
-//     // Print the task's memory usage
-//     fprintf(out, "Task Memory Usage:\n");
-//     fprintf(out, "  Memory Chunk Index: %u\n", task->mm->start_code / PROCESS_MEMORY_CHUNK);
-//     fprintf(out, "  Memory Chunk Size: %u\n", PROCESS_MEMORY_CHUNK);
-// }
+    struct task_struct *task = malloc(sizeof(struct task_struct));
+    task->mm = malloc(sizeof(struct mm_struct));
+    load_program_into_memory(&program, task);
+
+    // store static index value because load_program_into_memory increments its own static index variable
+    static uint16_t old_index = 0;
+    // Check if the program was loaded correctly
+
+    for (uint16_t i = 0; i < program.count; i++) {
+        if (memory.memory[(PROCESS_MEMORY_CHUNK * old_index) + i] != program.file[i]) {
+            printf("Test failed: program not loaded correctly into memory\n");
+            return;
+        }
+    }
+    /*
+    if (memory.memory[(PROCESS_MEMORY_CHUNK * old_index)] != 0x1234 || memory.memory[(PROCESS_MEMORY_CHUNK * old_index) + 1] != 0x5678 || memory.memory[(PROCESS_MEMORY_CHUNK * old_index) + 2] != 0x9ABC || memory.memory[(PROCESS_MEMORY_CHUNK * old_index) + 3] != 0xDEF0) {
+        printf("Test failed: program not loaded correctly into memory\n");
+    } else {
+        printf("Test passed: program loaded correctly into memory\n");
+    }*/
+
+    // Check if the task's thread context was set correctly
+    if (task->thread_context.pc != (PROCESS_MEMORY_CHUNK * old_index) || task->thread_context.sp != (PROCESS_MEMORY_CHUNK * old_index) + PROCESS_MEMORY_CHUNK) {
+        printf("Test failed: task's thread context not set correctly\n");
+    } else {
+        printf("Test passed: task's thread context set correctly\n");
+    }
+    old_index++;
+}
+
+void print_task_struct(const struct task_struct *task, FILE *out){
+    // Print the task's PID and state
+    fprintf(out, "Task PID: %u\n", task->pid);
+    fprintf(out, "Task State: %u\n", task->state);
+    // Print the task's memory management information
+    fprintf(out, "Task Memory Management:\n");
+    fprintf(out, "  Start Code: %u\n", task->mm->start_code);
+    fprintf(out, "  End Code: %u\n", task->mm->end_code);    fprintf(out, "  Start Data: %u\n", task->mm->start_data);
+    fprintf(out, "  End Data: %u\n", task->mm->end_data);
+    // Print the task's thread context
+    fprintf(out, "Task Thread Context:\n");
+    fprintf(out, "  PC: %u\n", task->thread_context.pc);
+    fprintf(out, "  SP: %u\n", task->thread_context.sp);
+    fprintf(out, "  Registers: ");
+    for (int i = 0; i < GENERAL_REGISTERS; i++) {
+        fprintf(out, "%u ", task->thread_context.r[i]);
+    }
+    fprintf(out, "\n");
+    fprintf(out, "  Status Register: %u\n", task->thread_context.stat);
+    fprintf(out, "  Base: %u\n", task->thread_context.base);
+    fprintf(out, "  Limit: %u\n", task->thread_context.limit);
+    // Print the task's thread stack base
+    fprintf(out, "Task Thread Stack Base: %u\n", task->thread_stack_base);
+    
+    // Print the task's memory usage
+    fprintf(out, "Task Memory Usage:\n");
+    fprintf(out, "  Memory Chunk Index: %u\n", task->mm->start_code / PROCESS_MEMORY_CHUNK);
+    fprintf(out, "  Memory Chunk Size: %u\n", PROCESS_MEMORY_CHUNK);
+}

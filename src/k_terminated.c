@@ -55,3 +55,34 @@ struct task_struct *terminated_collect_pid(uint16_t pid){
     }
     return NULL;
 }
+
+
+void test_terminated_queue_add(struct task_struct *task){
+    int old_count = terminated_queue->count;
+    terminated_queue_add(task);
+    if (terminated_queue->count != old_count + 1) {
+        printf("Test failed: task not added to terminated queue\n");
+    } else {
+        printf("Test passed: task added to terminated queue\n");
+    }
+}
+
+void test_terminated_blocking_queue_add(struct task_struct *task, uint16_t pid){
+    int old_count = blocking_queue->count;
+    terminated_blocking_queue_add(task, pid);
+    if (blocking_queue->count != old_count + 1) {
+        printf("Test failed: task not added to blocking queue\n");
+    } else {
+        printf("Test passed: task added to blocking queue\n");
+    }
+}
+
+void test_terminated_collect_pid(struct task_struct *task, uint16_t pid){
+    terminated_blocking_queue_add(task, pid);
+    struct task_struct *collected = terminated_collect_pid(pid);
+    if (collected == NULL || collected->pid != pid) {
+        printf("Test failed: task not collected from blocking queue\n");
+    } else {
+        printf("Test passed: task collected from blocking queue\n");
+    }
+}

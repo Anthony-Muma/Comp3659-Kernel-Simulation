@@ -14,7 +14,7 @@ void manager_init() {
 void manager_load(const char *filenames[]) {
     struct program_struct program;
     for (int i = 0; filenames[i] != NULL; i++) {
-        assemble_file(filenames[i], &program);
+        if (assemble_file(filenames[i], &program) < 0) continue;
         struct task_struct *t = task_create_process(&program);
 
         scheduler_add_ready(t);
@@ -23,16 +23,16 @@ void manager_load(const char *filenames[]) {
 
 void manager_swap(struct cpu_struct *cpu) {
     struct task_struct *t;
-    t = dispatcher_save_context(cpu);
+    t = dispatcher_save_context(cpu, "TIMER");
     scheduler_add_ready(t);
     t = scheduler_get_next();
-    dispatcher_restore_context(t, cpu);
+    dispatcher_restore_context(t, cpu, "TIMER");
 }
 
 void manager_exit() {
-    struct task_struct *t = dispatcher_save_context(&cpu);
+    struct task_struct *t = dispatcher_save_context(&cpu, "EXIT");
     t->state = TASK_STATE_TERMINATED;
     terminated_queue_add(t);
     t = scheduler_get_next();
-    dispatcher_restore_context(t, &cpu);
+    dispatcher_restore_context(t, &cpu, "EXIT");
 }

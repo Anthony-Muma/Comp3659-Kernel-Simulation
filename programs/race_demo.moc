@@ -5,7 +5,6 @@ SHARED COUNTER_2 0
 SHARED RACE_FLAG 0
 
 TRAP __THREAD_CREATE
-
 // LOOP
 
 ; main race condition
@@ -19,9 +18,12 @@ TRAP __THREAD_CREATE
     STORE R2 COUNTER_2
 
 ; race check
-    SET R1 R3
-    SUB R2 R3
+
+    CMP R1 R2
+    BEQ LOOP
+
+    SET 1 R3
     STORE R3 RACE_FLAG
 
-BRA LOOP
+    TRAP __EXIT
 

@@ -1,0 +1,23 @@
+; Tests BRA, BEQ, BNE
+; Outer loop counts up to 10        (R0)
+; Inner loop counts down from 10    (R1)
+
+SET R0 0 
+
+// OUTER_LOOP
+
+    SET 10 R1
+
+    // INNER_LOOP 
+        SUB 1 R1
+        BNE INNER_LOOP
+
+    CMP 10 R0
+
+    BEQ END
+
+    ADD 1 R0
+    BRA OUTER_LOOP
+
+// END
+    TRAP __EXIT

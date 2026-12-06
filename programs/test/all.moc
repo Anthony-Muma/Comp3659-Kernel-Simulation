@@ -1,5 +1,9 @@
+; Every instruction at least once
+
 LOCAL LOCAL_VAR
 SHARED SHARED_VAR
+
+; Starting here, every instruction is in order (MOC DOC and isa.h opcode enum)
 
 NOP 
 LOCAL _
@@ -23,5 +27,12 @@ SUB R0 R0
 SET 1 R0
 SET R0 R0
 
-// LABEL_VAR
+CMP 1 R0
+CMP R0 R0
+
 BRA A
+// A
+BEQ B
+// B
+BNE C
+// C

@@ -12,8 +12,8 @@ struct vm_monitor_config {
     bool show_cpu;                  // Post view, Show cpu registers
     bool show_code;                 // Post view, Expand code section of memory region
     bool show_data;                 // Post view, Expand data section of memory region
+    bool show_unused;               // Post view, Expand unused section of memory region
     bool show_stack;                // Post view, Expand stack section of memory region
-    bool show_remaining;            // Post view, Expand remaining section of memory region
     bool show_other;                // Post view, Show other protected memory region
     uint16_t limit, base_stack;
     uint16_t start_code, end_code;
@@ -29,6 +29,13 @@ void monitor_set_reference_points(
     uint16_t end_data,
     uint16_t limit);
 
+void monitor_set_view(
+    bool show_code,
+    bool show_data,
+    bool show_unused,
+    bool show_stack,
+    bool show_other);
+    
 // uses CPU and memory global vars
 // uses reference point from internal struct set by the kernel
 void display_instruction(FILE *out, struct instruction_struct *instr);

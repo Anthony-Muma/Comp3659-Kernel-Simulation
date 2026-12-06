@@ -62,7 +62,7 @@ void vector_sem_wait_handler(void) {
     }
     // no unit, block task in semaphore's line
 
-    struct task_struct *task = dispatcher_save_context(&cpu);
+    struct task_struct *task = dispatcher_save_context(&cpu, "SEM WAIT");
     if (task == NULL) {
         return;
     }
@@ -77,7 +77,7 @@ void vector_sem_wait_handler(void) {
         fprintf(stderr,"Deadlock: every task is blocked \n");
         exit(EXIT_FAILURE);
     }
-    dispatcher_restore_context(next,&cpu);
+    dispatcher_restore_context(next, &cpu, "SEM WAIT");
  }
 
  void vector_sem_post_handler(void) {

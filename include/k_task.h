@@ -36,9 +36,6 @@ struct task_struct {
     struct cpu_struct thread_context;
     uint16_t thread_stack_base;
 
-    // struct task_struct *prev; replace with basic_container
-    // struct task_struct *next;
-    // uint16_t priority;
 };
 
 struct task_struct *task_create_thread(struct task_struct *task);

@@ -31,6 +31,9 @@ enum opcode_type {
     OPCODE_SET_I_R,
     OPCODE_SET_R_R,
 
+    OPCODE_CMP_I_R,
+    OPCODE_CMP_R_R,
+
     OPCODE_BRA,
     OPCODE_BEQ,
     OPCODE_BNE

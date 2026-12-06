@@ -1,0 +1,20 @@
+
+; Test POP's
+
+    LOCAL VAR_1 1
+    LOCAL VAR_2 2
+
+    LOAD VAR_1 R1
+    LOAD VAR_2 R2
+    ADD R1 R2
+
+    POP 2
+
+    LOCAL RESULT
+    STORE R2 RESULT
+
+    POP
+
+    POP 1000
+    LOCAL FAULT 1
+

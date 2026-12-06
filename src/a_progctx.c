@@ -5,9 +5,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "a_progctx.h"
 #include "isa.h"
 #include "basic_container.h"
-#include "a_progctx.h"
 
 void program_context_init(struct program_context *program_context) {
     queue_init(&(program_context->code_queue));
@@ -19,20 +19,20 @@ void program_context_clear(struct program_context *program_context) {
     queue_clear(&(program_context->data_queue), NULL);
 }
 
-int code_block_push(struct code_block *code_block, struct program_context *program_context) {
+int code_block_enqueue(struct code_block *code_block, struct program_context *program_context) {
     return queue_push(&(program_context->code_queue), code_block);
 }
 
-int data_block_push(struct data_block *data_block, struct program_context *program_context) {
+int data_block_enqueue(struct data_block *data_block, struct program_context *program_context) {
     return queue_push(&(program_context->data_queue), data_block);
-}
-
-struct code_block *code_block_dequeue(struct program_context *program_context) {
-    return (struct code_block *) queue_pop(&(program_context->code_queue));
 }
 
 struct data_block *data_block_dequeue(struct program_context *program_context) {
     return (struct data_block *) queue_pop(&(program_context->data_queue));
+}
+
+struct code_block *code_block_dequeue(struct program_context *program_context) {
+    return (struct code_block *) queue_pop(&(program_context->code_queue));
 }
 
 struct data_block *data_block_create(struct program_context *program_context) {
@@ -41,17 +41,11 @@ struct data_block *data_block_create(struct program_context *program_context) {
 
     memset(block, 0, sizeof(struct data_block));
 
-    if (data_block_push(block, program_context) < 0) {
+    if (data_block_enqueue(block, program_context) < 0) {
         free(block);
         return NULL;
     }
     return block;
-}
-
-int data_block_set(struct data_block *block, uint16_t value) {
-    if (block == NULL) return -1;
-    block->value = value;
-    return 0;
 }
 
 struct code_block *code_block_create(enum code_block_type code_block_type, struct program_context *program_context) {
@@ -64,12 +58,18 @@ struct code_block *code_block_create(enum code_block_type code_block_type, struc
 
     block->type = code_block_type;
 
-    if (code_block_push(block, program_context) < 0) {
+    if (code_block_enqueue(block, program_context) < 0) {
         free(block);
         return NULL;
     }
 
     return block;
+}
+
+int data_block_set(struct data_block *block, uint16_t value) {
+    if (block == NULL) return -1;
+    block->value = value;
+    return 0;
 }
 
 int opcode_set(struct code_block *opcode_block, enum opcode_type opcode_type, uint8_t operand_count, uint8_t auxiliary_bits) {

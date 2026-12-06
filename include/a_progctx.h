@@ -6,7 +6,7 @@
 #include "basic_container.h"
 
 struct opcode_data {
-    // Main body
+    // -- Main body --
 
     // Uses opcode_type enum, Must BE 8 bits 
     uint16_t type : 8; 
@@ -19,13 +19,17 @@ struct opcode_data {
 };
 
 struct operand_data {
-    
-    // Main body
+    // -- Main body --
+
+    // Main contents
     uint16_t value;
 
-    // Meta data
+    // -- Meta data -- 
 
+    // Symbol name identifier, Null if unused
     char symbol[MAX_SYMBOL_SIZE + 1];
+
+    // Operand type
     enum operand_type type;
 };
 
@@ -57,19 +61,19 @@ void program_context_init(struct program_context *program_context);
 
 void program_context_clear(struct program_context *program_context);
 
-int code_block_push(struct code_block *code_block, struct program_context *program_context);
+int code_block_enqueue(struct code_block *code_block, struct program_context *program_context);
 
-int data_block_push(struct data_block *data_block, struct program_context *program_context);
-
-struct code_block *code_block_dequeue(struct program_context *program_context);
+int data_block_enqueue(struct data_block *data_block, struct program_context *program_context);
 
 struct data_block *data_block_dequeue(struct program_context *program_context);
 
+struct code_block *code_block_dequeue(struct program_context *program_context);
+
 struct data_block *data_block_create(struct program_context *program_context);
 
-int data_block_set(struct data_block *block, uint16_t value);
-
 struct code_block *code_block_create(enum code_block_type code_block_type, struct program_context *program_context);
+
+int data_block_set(struct data_block *block, uint16_t value);
 
 int opcode_set(struct code_block *opcode_block, enum opcode_type opcode_type, uint8_t operand_count, uint8_t auxiliary_bits);
 

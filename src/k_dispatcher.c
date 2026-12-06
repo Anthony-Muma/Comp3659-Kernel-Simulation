@@ -7,9 +7,9 @@
 struct task_struct *running_task;
 
 void dispatcher_restore_context(struct task_struct *t, struct cpu_struct *cpu) {
-    printf("TASK LOADED\n");
+    printf("TASK LOAD\n");
     if (t == NULL) {
-        printf("No task to run left.\n");
+        printf("No task to run left\n");
         exit(EXIT_FAILURE);
         // Make idle state? Otherwise it just keeps running the last task that was running, which is not ideal.
     } else {

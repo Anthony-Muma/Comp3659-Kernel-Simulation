@@ -1,3 +1,8 @@
+#include <stdint.h>
+#include <stdbool.h>
+#include <ctype.h>
+#include <stdio.h>
+
 #include "vm_simulator.h"
 #include "vm_cpu.h"
 #include "vm_memory.h"
@@ -6,11 +11,6 @@
 
 #include "config.h"
 #include "isa.h"
-
-#include <stdint.h>
-#include <stdbool.h>
-#include <ctype.h>
-#include <stdio.h>
 
 /* --------------------------------- HELPERS -------------------------------- */
 /**
@@ -141,15 +141,6 @@ int vm_run_instruction(void) {
         decode_execute_instruction(&instr);
     }
 
-    
-
-    /*
-    fflush(stdout);
-    getchar(); // Halt
-    // int c;
-    // while ((c = getchar()) != '\n' && c != EOF) {}
-    
-    */
    return 0;
 }
 

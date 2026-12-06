@@ -26,9 +26,7 @@ void symbol_table_init(struct symbol_table *symbol_table);
 
 void symbol_table_clear(struct symbol_table *symbol_table);
 
-/**
- * @return 0 on success, -1 if malloc failed
- */
+/** @return 0 on success, -1 if malloc failed */
 int symbol_push(struct symbol_struct *symbol, struct symbol_table *symbol_table);
 
 struct symbol_struct *symbol_pop(enum symbol_type type, struct symbol_table *symbol_table);

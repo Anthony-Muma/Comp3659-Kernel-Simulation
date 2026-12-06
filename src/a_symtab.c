@@ -18,9 +18,6 @@ void symbol_table_clear(struct symbol_table *symbol_table) {
     stack_clear(&(symbol_table->label_stack), NULL);
 }
 
-/**
- * @return 0 on success, -1 if malloc failed
- */
 int symbol_push(struct symbol_struct *symbol, struct symbol_table *symbol_table) {
     switch (symbol->type) {
     case SYMBOL_LOCAL: return stack_push(&(symbol_table->local_stack), symbol); 

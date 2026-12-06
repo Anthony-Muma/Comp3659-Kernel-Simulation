@@ -14,7 +14,7 @@ void manager_init() {
 void manager_load(const char *filenames[]) {
     struct program_struct program;
     for (int i = 0; filenames[i] != NULL; i++) {
-        assemble_file(filenames[i], &program);
+        if (assemble_file(filenames[i], &program) < 0) continue;
         struct task_struct *t = task_create_process(&program);
 
         scheduler_add_ready(t);

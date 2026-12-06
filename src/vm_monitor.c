@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include "vm_monitor.h"
 #include "vm_memory.h"
 #include "vm_cpu.h"
@@ -5,23 +7,21 @@
 #include "config.h"
 #include "isa.h"
 
-#include <stdio.h>
 
 static struct vm_monitor_config config = {
     .start_code = 0,
     .end_code = 0,
     .start_data = 0,
     .end_data = 0,
-    .limit = USABLE_MEMORY_CHUCKS, // not used
+    .limit = USABLE_MEMORY_CHUCKS,
     .base_stack = USABLE_MEMORY_CHUCKS,
     .show_code = true,
     .show_data = true,
-    .show_remaining = true,
+    .show_unused = true,
     .show_stack = true,
     .show_other = false
 };
 
-// to be used by the kernel to set context
 void monitor_set_reference_points(
     uint16_t base_stack,
     uint16_t start_code,
@@ -30,20 +30,32 @@ void monitor_set_reference_points(
     uint16_t end_data,
     uint16_t limit)
 {
-    config.base_stack = base_stack;
-    config.start_code = start_code;
-    config.end_code   = end_code;
-    config.start_data = start_data;
-    config.end_data   = end_data;
-    config.limit      = limit;
+    config.base_stack   = base_stack;
+    config.start_code   = start_code;
+    config.end_code     = end_code;
+    config.start_data   = start_data;
+    config.end_data     = end_data;
+    config.limit        = limit;
+}
+
+void monitor_set_view(
+    bool show_code,
+    bool show_data,
+    bool show_unused,
+    bool show_stack,
+    bool show_other) 
+{
+    config.show_code    = show_code;
+    config.show_data    = show_data;
+    config.show_unused  = show_unused;
+    config.show_stack   = show_stack;
+    config.show_other   = show_other;
 }
 
 void monitor_set_config(struct vm_monitor_config *new_config) {
     config = *new_config;
 }
 
-// uses CPU and memory global vars
-// uses reference point from internal struct set by the kernel
 void display_instruction(FILE *out, struct instruction_struct *instr) {
     fprintf(out, " > ");
 
@@ -88,7 +100,7 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
 
     bool enable_dots = true;
     bool enable_display = true;
-    //for (uint16_t i = config.start_code; i < config.limit + config.start_code; i++) {
+
     int newline_counter = 0;
 
     for (uint16_t i = 0; i < USABLE_MEMORY_CHUCKS; i++) {
@@ -115,7 +127,7 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
     
         } else {
             fprintf(out, RESET);
-            enable_display = config.show_remaining;
+            enable_display = config.show_unused;
 
         }
 

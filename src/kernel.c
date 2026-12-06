@@ -12,7 +12,7 @@
 /* ---------------------------- VECTOR PROTOTYPES --------------------------- */
 
 // static void vector_thread_create_handler(void);
-// static void vector_thread_wait_handler(void);
+static void vector_thread_wait_handler(void);
 
 // static void vector_sem_init_handler(void);
 // static void vector_sem_wait_handler(void);
@@ -40,6 +40,7 @@ void kernel_boot(const char *filenames[]) {
     vector_set(VECTOR_INVALID, vector_invalid_handler);
     vector_set(VECTOR_TIMER, vector_timer_handler);
     vector_set(VECTOR_THREAD_CREATE, vector_thread_create_handler);
+    vector_set(VECTOR_THREAD_WAIT, vector_thread_wait_handler);
 
     vector_set(VECTOR_SEM_INIT, vector_sem_init_handler);
     vector_set(VECTOR_SEM_WAIT, vector_sem_wait_handler);
@@ -54,7 +55,9 @@ void kernel_boot(const char *filenames[]) {
 /* --------------------------- VECTOR DEFINITIONS --------------------------- */
 
 // static void vector_thread_create_handler(void);
-// static void vector_thread_wait_handler(void);
+static void vector_thread_wait_handler(void){
+    manager_wait_thread();
+}
 
 // static void vector_sem_init_handler(void);
 // static void vector_sem_wait_handler(void);

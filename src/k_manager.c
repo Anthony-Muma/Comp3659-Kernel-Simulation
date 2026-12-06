@@ -29,6 +29,12 @@ void manager_swap(struct cpu_struct *cpu) {
     dispatcher_restore_context(t, cpu, "TIMER");
 }
 
+void manager_wait_thread(){
+    terminated_blocking_queue_add(dispatcher_save_context(&cpu, "THREAD WAIT"), cpu.r[0]);
+    struct task_struct *t = scheduler_get_next();
+    dispatcher_restore_context(t, &cpu, "THREAD WAIT");
+}
+
 void manager_exit() {
     struct task_struct *t = dispatcher_save_context(&cpu, "EXIT");
     t->state = TASK_STATE_TERMINATED;

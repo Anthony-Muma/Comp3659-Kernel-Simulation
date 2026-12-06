@@ -4,22 +4,23 @@ SHARED COUNTER_1 0
 SHARED COUNTER_2 0
 SHARED RACE_FLAG 0
 
-; Semaphore Initialize
-SHARED SEM
-SET 1 R0
-TRAP __SEM_INIT
-STORE R0 SEM
+; ------------------------ 
+    SHARED SEM
+
+    SET 1 R0
+    TRAP __SEM_INIT
+    STORE R0 SEM
+; ------------------------
 
 TRAP __THREAD_CREATE
-
 // LOOP
 
-; enter critical section
+; main race condition
 
+; ------------------------
     LOAD SEM R0
     TRAP __SEM_WAIT
-
-; main race condition
+; ------------------------
 
     LOAD COUNTER_1 R1
     ADD 1 R1
@@ -29,15 +30,18 @@ TRAP __THREAD_CREATE
     ADD 1 R2
     STORE R2 COUNTER_2
 
-; leave critical section
-
+; ------------------------
     LOAD SEM R0
     TRAP __SEM_POST
+; ------------------------
 
 ; race check
-    SET R1 R3
-    SUB R2 R3
+
+    CMP R1 R2
+    BEQ LOOP
+
+    SET 1 R3
     STORE R3 RACE_FLAG
 
-BRA LOOP
+    TRAP __EXIT
 

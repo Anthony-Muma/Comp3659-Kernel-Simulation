@@ -72,7 +72,8 @@ void display_instruction(FILE *out, struct instruction_struct *instr) {
 
         if (instr->opcode == OPCODE_ADD_R_R ||
             instr->opcode == OPCODE_SUB_R_R ||
-            instr->opcode == OPCODE_SET_R_R
+            instr->opcode == OPCODE_SET_R_R ||
+            instr->opcode == OPCODE_CMP_R_R
         ) {
             fprintf(out, "[ %s ] ", aux_reg_to_string(AUX_REGISTER_SECONDARY(instr->auxiliary)));
         }
@@ -85,9 +86,11 @@ void display_instruction(FILE *out, struct instruction_struct *instr) {
             instr->opcode == OPCODE_ADD_I_R ||
             instr->opcode == OPCODE_SUB_I_R ||
             instr->opcode == OPCODE_SET_I_R ||
+            instr->opcode == OPCODE_CMP_I_R ||
             instr->opcode == OPCODE_ADD_R_R ||
             instr->opcode == OPCODE_SUB_R_R ||
-            instr->opcode == OPCODE_SET_R_R
+            instr->opcode == OPCODE_SET_R_R ||
+            instr->opcode == OPCODE_CMP_R_R
         ) {
             fprintf(out, "[ %s ] ", aux_reg_to_string(AUX_REGISTER_MAIN(instr->auxiliary)));
         }

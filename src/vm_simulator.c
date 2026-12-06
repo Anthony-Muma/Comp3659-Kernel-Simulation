@@ -100,10 +100,12 @@ void decode_execute_instruction(struct instruction_struct *instr) {
     case OPCODE_ADD_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_ADD_I_R); break;
     case OPCODE_SUB_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_SUB_I_R); break;
     case OPCODE_SET_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_SET_I_R); break;
+    case OPCODE_CMP_I_R:    execute_immediate_to_register(instr->operands[0], instr->auxiliary, OPCODE_CMP_I_R); break;
 
     case OPCODE_ADD_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_ADD_R_R); break;
     case OPCODE_SUB_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_SUB_R_R); break;
     case OPCODE_SET_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_SET_R_R); break;
+    case OPCODE_CMP_R_R:    execute_register_to_register(instr->auxiliary, OPCODE_CMP_R_R); break;
 
     // Offset # operand
     case OPCODE_LOAD_S_R:   execute_load_store(instr->operands[0], instr->auxiliary, OPCODE_LOAD_S_R); break;
@@ -192,8 +194,8 @@ static void execute_trap(uint16_t operand) {
 
 static void execute_branch(uint16_t operand, enum opcode_type bra_code) {
 
-    if (bra_code == OPCODE_BEQ && cpu.stat != 0) return;
-    if (bra_code == OPCODE_BNE && cpu.stat == 0) return;
+    if (bra_code == OPCODE_BEQ && !(cpu.stat != 0)) return;
+    if (bra_code == OPCODE_BNE && !(cpu.stat == 0)) return;
 
     int32_t new_address = add_offset_to_address_register(operand, cpu.base);
 
@@ -234,11 +236,12 @@ static void execute_immediate_to_register(uint16_t operand, uint16_t reg, enum o
     case OPCODE_ADD_I_R: cpu.r[reg] += operand; break;
     case OPCODE_SUB_I_R: cpu.r[reg] -= operand; break;
     case OPCODE_SET_I_R: cpu.r[reg] = operand; break;
+    case OPCODE_CMP_I_R: cpu.stat = (operand - cpu.r[reg]) == 0; return;
     default:
         fprintf(stderr, "IMMEDIATE_TO_REGISTER opcode invalid\n");
         break;
     }
-    cpu.stat = cpu.r[reg] == 0 ? 0 : 1;
+    cpu.stat = cpu.r[reg] == 0;
 }
 
 static void execute_register_to_register(uint16_t auxiliary_bits, enum opcode_type r_r_code) {
@@ -252,11 +255,12 @@ static void execute_register_to_register(uint16_t auxiliary_bits, enum opcode_ty
     case OPCODE_ADD_R_R: cpu.r[dest_reg] += cpu.r[src_reg]; break;
     case OPCODE_SUB_R_R: cpu.r[dest_reg] -= cpu.r[src_reg]; break;
     case OPCODE_SET_R_R: cpu.r[dest_reg] = cpu.r[src_reg]; break;
+    case OPCODE_CMP_R_R: cpu.stat = (cpu.r[dest_reg] - cpu.r[src_reg]) == 0; return;
     default:
         fprintf(stderr, "REGISTER_TO_REGISTER opcode invalid\n");
         break;
     }
 
-    cpu.stat = cpu.r[dest_reg] == 0 ? 0 : 1;
+    cpu.stat = cpu.r[dest_reg] == 0;
 }
 

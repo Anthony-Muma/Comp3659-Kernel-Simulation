@@ -23,16 +23,16 @@ void manager_load(const char *filenames[]) {
 
 void manager_swap(struct cpu_struct *cpu) {
     struct task_struct *t;
-    t = dispatcher_save_context(cpu);
+    t = dispatcher_save_context(cpu, "TIMER");
     scheduler_add_ready(t);
     t = scheduler_get_next();
-    dispatcher_restore_context(t, cpu);
+    dispatcher_restore_context(t, cpu, "TIMER");
 }
 
 void manager_exit() {
-    struct task_struct *t = dispatcher_save_context(&cpu);
+    struct task_struct *t = dispatcher_save_context(&cpu, "EXIT");
     t->state = TASK_STATE_TERMINATED;
     terminated_queue_add(t);
     t = scheduler_get_next();
-    dispatcher_restore_context(t, &cpu);
+    dispatcher_restore_context(t, &cpu, "EXIT");
 }

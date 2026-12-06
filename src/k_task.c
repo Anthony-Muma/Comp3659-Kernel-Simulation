@@ -149,7 +149,7 @@ struct task_struct *task_create_thread(struct task_struct *task) {
 void vector_thread_create_handler(void) {
     // Pause running task to save current registers
 
-    struct task_struct *parent = dispatcher_save_context(&cpu);
+    struct task_struct *parent = dispatcher_save_context(&cpu, "THREAD CREATE");
     if (parent == NULL) {
         return;
     }
@@ -165,7 +165,7 @@ void vector_thread_create_handler(void) {
     }
 
     // resume parent
-    dispatcher_restore_context(parent,&cpu);
+    dispatcher_restore_context(parent,&cpu, "THREAD CREATE");
 }
 void clear_task_struct(struct task_struct *task) {
     // queue_remove(&active_tasks, task);

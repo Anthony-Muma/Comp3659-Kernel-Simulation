@@ -61,7 +61,7 @@ void kernel_boot(const char *filenames[]) {
 // static void vector_sem_post_handler(void);
 
 static void vector_sleep_handler(void) {
-    cpu.r[0] = terminated_blocking_queue_add(dispatcher_save_context(&cpu), cpu.r[0]);
+    cpu.r[0] = terminated_blocking_queue_add(dispatcher_save_context(&cpu, "SLEEP"), cpu.r[0]);
 }
 static void vector_exit_handler(void) {
     manager_exit();

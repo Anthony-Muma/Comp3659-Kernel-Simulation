@@ -220,6 +220,7 @@ static enum assembler_status load_new_block(char * line_buffer) {
     if (strcmp(token, "ADD") == 0)      return handle_alu(OPCODE_ADD_I_R, OPCODE_ADD_R_R);
     if (strcmp(token, "SUB") == 0)      return handle_alu(OPCODE_SUB_I_R, OPCODE_SUB_R_R);
     if (strcmp(token, "SET") == 0)      return handle_alu(OPCODE_SET_I_R, OPCODE_SET_R_R);
+    if (strcmp(token, "CMP") == 0)      return handle_alu(OPCODE_CMP_I_R, OPCODE_CMP_R_R);
 
     if (strcmp(token, "BRA") == 0)      return handle_branch(OPCODE_BRA);
     if (strcmp(token, "BEQ") == 0)      return handle_branch(OPCODE_BEQ);

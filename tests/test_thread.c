@@ -109,7 +109,7 @@ static void test_handler(struct task_struct *parent) {
     // Free one slot by hand, and make the parent the running task
     parent->mm->thread_pid[3] = 0;
     setup_parent(parent);
-    dispatcher_restore_context(parent, &cpu);
+    dispatcher_restore_context(parent, &cpu, "TRAP HANDLER");
 
     uint16_t pc = cpu.pc;
     uint16_t sp = cpu.sp;

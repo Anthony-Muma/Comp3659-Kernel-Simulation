@@ -46,7 +46,7 @@ static void test_wait_post(struct task_struct *parent, struct task_struct *threa
     uint16_t parent_sp = parent->thread_context.sp;
     uint16_t thread_sp = thread->thread_context.sp;
 
-    dispatcher_restore_context(parent, &cpu);
+    dispatcher_restore_context(parent, &cpu, "WAIT POST");
     uint16_t id = trap(vector_sem_init_handler, 1);
     check(id != 0, "semaphore created with count 1");
     if (id == 0) return;
@@ -96,7 +96,7 @@ static void test_unused_id(struct task_struct *parent) {
 
     // Fresh table: ID 2 is in range but was never created
     semaphore_init();
-    dispatcher_restore_context(parent, &cpu);
+    dispatcher_restore_context(parent, &cpu, "UNUSED");
     trap(vector_sem_init_handler, 0);
 
     uint16_t before_sp = cpu.sp;

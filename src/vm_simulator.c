@@ -146,8 +146,7 @@ int vm_run_instruction(void) {
    return 0;
 }
 
-void vm_simulator_loop_post(void) {
-    // monitor_post_run(stdout);
+void vm_simulator_loop(void) {
 
     uint32_t tick = 0;
     while (vm_run_instruction() >= 0) {

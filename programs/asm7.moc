@@ -5,8 +5,6 @@
 
 // LABEL
 
-TRAP __EXIT
-
     LOAD X R0
     LOAD Y R1
     LOAD Z R2

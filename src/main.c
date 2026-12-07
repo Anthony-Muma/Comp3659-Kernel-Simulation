@@ -130,7 +130,7 @@ int main(int argc, const char *argv[]) {
 
     kernel_mode ? kernel_boot(argv + 1) : bare_loader(argv[1]);
 
-    vm_simulator_loop_post();
+    vm_simulator_loop();
 
     fprintf(stdout, "Exited\n");
 

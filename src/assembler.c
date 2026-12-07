@@ -207,9 +207,9 @@ static enum assembler_status load_new_block(char * line_buffer) {
 
     if (strcmp(token, "NOP") == 0)      return handle_nop();
 
-    if (strcmp(token, "LOCAL") == 0)    return handle_local();
-    if (strcmp(token, "SHARED") == 0)   return handle_shared();
     if (strcmp(token, "//") == 0)       return handle_label();
+    if (strcmp(token, "LOCAL") == 0)    return handle_local();
+    if (strcmp(token, "SHARED") == 0)   return handle_shared(); 
 
     if (strcmp(token, "POP") == 0)      return handle_pop();
 

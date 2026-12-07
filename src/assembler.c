@@ -12,8 +12,6 @@
 #include "config.h"
 #include "isa.h"
 
-// #include "debug_print.h"
-
 /* ------------------ GLOBAL SYMBOL TABLE & PROGRAM CONTEXT ----------------- */
 
 static struct symbol_table symbol_table;

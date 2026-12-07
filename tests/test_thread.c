@@ -56,9 +56,9 @@ static void test_create_threads(struct task_struct *parent) {
     uint16_t top = parent->mm->start_code + PROCESS_MEMORY_CHUNK;
     setup_parent(parent);
 
-    struct task_struct *threads[MAX_THREAD_NAMES] = {0};
+    struct task_struct *threads[MAX_THREADS] = {0};
 
-    for (int slot = 1; slot < MAX_THREAD_NAMES; slot++) {
+    for (int slot = 1; slot < MAX_THREADS; slot++) {
         struct task_struct *t = task_create_thread(parent);
         threads[slot] = t;
 

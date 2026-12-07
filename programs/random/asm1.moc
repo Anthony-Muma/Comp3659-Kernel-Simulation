@@ -1,4 +1,4 @@
-; RESULT = 0x1423
+; RESULT = 1423
 
     SHARED RESULT
     SET 0 R3
@@ -31,3 +31,6 @@
 
     STORE R3 RESULT
     TRAP __EXIT
+    
+// LOOP
+BRA LOOP

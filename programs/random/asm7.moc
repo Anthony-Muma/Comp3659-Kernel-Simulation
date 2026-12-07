@@ -1,7 +1,7 @@
-    SHARED W 30
-    SHARED X 20
-    LOCAL Y 10
-    LOCAL Z 
+SHARED W 30
+SHARED X 20
+LOCAL Y 10
+LOCAL Z 
 
 // LABEL
 
@@ -19,4 +19,4 @@
 
     BRA LABEL
 
-    TRAP __EXIT
+TRAP __EXIT

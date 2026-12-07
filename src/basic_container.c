@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-/* ---------- shared helper ---------- */
+/* --------------------------------- HELPER --------------------------------- */
 
 static struct basic_node *node_new(void *item) {
     struct basic_node *n = malloc(sizeof *n);
@@ -15,7 +15,7 @@ static struct basic_node *node_new(void *item) {
     return n;
 }
 
-/* ---------- queue (FIFO) ---------- */
+/* ---------------------------------- QUEUE --------------------------------- */
 
 void queue_init(struct basic_queue *q) {
     q->count = 0;
@@ -36,7 +36,7 @@ int queue_push(struct basic_queue *q, void *item) {
     if (!n)
         return -1;
 
-    n->prev = q->tail;              /* node ahead of us in line */
+    n->prev = q->tail;
     if (q->tail)
         q->tail->next = n;
     else
@@ -55,7 +55,7 @@ void *queue_pop(struct basic_queue *q) {
     void *item = n->item;
     q->head = n->next;
     if (q->head)
-        q->head->prev = NULL;       /* new front has nobody ahead of it */
+        q->head->prev = NULL;
     else
         q->tail = NULL;
     q->count--;
@@ -115,7 +115,7 @@ void queue_print_reverse(const struct basic_queue *q, print_item_fn print_item, 
     fprintf(out, "]\n");
 }
 
-/* ---------- stack (LIFO), uses prev only ---------- */
+/* ---------------------------------- STACK --------------------------------- */
 
 void stack_init(struct basic_stack *s) {
     s->count = 0;
@@ -135,7 +135,7 @@ int stack_push(struct basic_stack *s, void *item) {
     if (!n)
         return -1;
 
-    n->prev = s->top;               /* node below us */
+    n->prev = s->top;
     s->top = n;
     s->count++;
     return 0;

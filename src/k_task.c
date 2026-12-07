@@ -90,7 +90,7 @@ struct task_struct *task_create_process(struct program_struct *program) {
 static int find_free_slot (struct mm_struct *mm) {
     int partition_end = mm->start_code + PROCESS_MEMORY_CHUNK;
 
-    for (int i = 1; i < MAX_THREAD_NAMES; i++) {
+    for (int i = 1; i < MAX_THREADS; i++) {
         if (mm->thread_pid[i] == 0) {
             int slot_sp = partition_end - STACK_SZ * i;
             int lowest_word = slot_sp - STACK_SZ;
@@ -176,7 +176,7 @@ void clear_task_struct(struct task_struct *task) {
     if (mm != NULL) {
         bool still_in_use = false;
 
-        for(int i = 0; i < MAX_THREAD_NAMES; i++) {
+        for(int i = 0; i < MAX_THREADS; i++) {
             if(mm->thread_pid[i] == task->pid) {
                 mm->thread_pid[i] = 0; // sign task out
             }

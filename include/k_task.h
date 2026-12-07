@@ -21,7 +21,7 @@ enum task_state {
 struct mm_struct {
     uint16_t start_code, end_code;
     uint16_t start_data, end_data;
-    uint16_t thread_pid[MAX_THREAD_NAMES]; 
+    uint16_t thread_pid[MAX_THREADS]; 
 };
 
 

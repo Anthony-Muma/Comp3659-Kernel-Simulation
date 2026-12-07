@@ -1,6 +1,3 @@
-#ifndef ASSEMBLER_PROGRAM_CONTEXT_H
-#define ASSEMBLER_PROGRAM_CONTEXT_H
-
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -98,5 +95,3 @@ int operand_set(struct code_block *operand_block, enum operand_type operand_type
 
     return 0;
 }
-
-#endif

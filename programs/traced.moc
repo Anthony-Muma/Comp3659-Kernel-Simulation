@@ -1,0 +1,14 @@
+; Traced example 
+
+// L1
+LOCAL Z 15
+LOCAL X
+SHARED X 33
+SHARED Y 41
+SHARED W
+
+// L2
+BRA L3
+// L3
+LOAD X R1
+LOAD W R2

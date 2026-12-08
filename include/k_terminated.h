@@ -5,8 +5,6 @@
 
 #include <stdint.h>
 
-extern struct basic_queue *terminated_queue;
-extern struct basic_queue *blocking_queue;
 
 struct blocking_node {
     struct task_struct *task;

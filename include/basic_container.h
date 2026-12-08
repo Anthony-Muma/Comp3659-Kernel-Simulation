@@ -53,4 +53,6 @@ void *stack_peek(const struct basic_stack *s);
 void stack_clear(struct basic_stack *s, void (*free_item)(void *));
 void stack_print(const struct basic_stack *s, print_item_fn print_item, FILE *out);
  
+void *queue_node_remove(struct basic_queue *q, const struct basic_node *n);
+
 #endif

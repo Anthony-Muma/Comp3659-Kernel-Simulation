@@ -188,3 +188,28 @@ void stack_print(const struct basic_stack *s, print_item_fn print_item, FILE *ou
 
     fprintf(out, "]\n");
 }
+
+void *queue_node_remove(struct basic_queue *q, const struct basic_node *n) {
+    if (!n) return NULL;
+
+    struct basic_node *next = n->next;
+    struct basic_node *prev = n->prev;
+
+    if (next)
+        next->prev = prev;
+
+    if (prev)
+        prev->next = next;
+
+    if (n == q->head)
+        q->head = next;
+
+    if (n == q->tail)
+        q->tail = prev;
+    
+    void *item = n->item;
+    q->count--;
+
+    free(n);
+    return item;
+}

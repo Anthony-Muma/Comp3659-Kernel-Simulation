@@ -226,14 +226,15 @@ void display_resources(FILE *out, struct cpu_struct *cpu, struct memory_struct *
             if (cpu->pc == i) FB_PUTS(PC_COLOUR);
             else if (cpu->sp == i) FB_PUTS(SP_COLOUR);
             fb_cell(memory->memory[i]);
-            if (newline_counter == 19) {
-                newline_counter = 0;
-                fb_append("\n", 1);
-            }
         } else if (enable_dots) {
             newline_counter++;
             FB_PUTS("[ 0x ] ");
             enable_dots = false;
+        }
+
+        if (newline_counter == 19) {
+            newline_counter = 0;
+            fb_append("\n", 1);
         }
 
         enable_dots = (i == config.end_code - 1) || (i == config.end_data - 1) || (i == config.base_stack - 1) || (i == config.limit - 1);

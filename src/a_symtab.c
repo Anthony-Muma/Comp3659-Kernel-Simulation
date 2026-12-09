@@ -94,6 +94,6 @@ int symbol_set(struct symbol_struct *symbol, uint16_t value, const char *symbol_
 
     symbol->value = value;
 
-    strncpy(symbol->name, symbol_name, sizeof(symbol->name));
+    strncpy(symbol->name, symbol_name, sizeof(symbol->name) - 1);
     return 0;
 }

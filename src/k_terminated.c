@@ -104,7 +104,7 @@ struct task_struct *terminated_collect_pid(uint16_t pid){
         struct task_struct *unblocked_task = blocking_node->task;
         
         free(blocking_node);
-        free(terminated_task);
+        clear_task_struct(terminated_task);
 
         return unblocked_task;
     }
